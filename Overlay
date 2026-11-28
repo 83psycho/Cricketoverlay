@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cricket Live Overlay</title>
+  <script src="https://unpkg.com"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: transparent;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px;
+    }
+
+    #status {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fbbf24;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: opacity 0.5s ease;
+    }
+    #status.connected {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #event-banner {
+      align-self: center;
+      margin-bottom: 14px;
+      padding: 10px 36px;
+      border-radius: 8px;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: linear-gradient(90deg, #1d4ed8, #3b82f6);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transform: translateY(30px) scale(0.9);
+      opacity: 0;
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    #event-banner.show {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    #event-banner.four { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    #event-banner.six { background: linear-gradient(90deg, #7c3aed, #c084fc); }
+    #event-banner.wicket { background: linear-gradient(90deg, #b91c1c, #ef4444); }
+
+    .score-bar {
+      display: flex;
+      align-items: stretch;
+      background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      height: 68px;
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .team-box {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .team-name {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+    .score-pill {
+      background: #0f172a;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 26px;
+      font-weight: 900;
+      color: #facc15;
+    }
+    .overs-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      font-size: 13px;
+      color: #dbeafe;
+      font-weight: 600;
+    }
+    .overs-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .batters-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 20px;
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+      gap: 4px;
+    }
+    .player-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+    .player-row.striker {
+      color: #ffffff;
+      font-weight: 800;
+    }
+    .striker-dot {
+      color: #facc15;
+      margin-right: 6px;
+    }
+
+    .bowler-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 20px;
+      gap: 6px;
+    }
+    .bowler-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 15px;
+      font-weight: 700;
+    }
+    .this-over {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ball-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #334155;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f8fafc;
+    }
+    .ball-dot.four { background: #0284c7; }
+    .ball-dot.six { background: #7c3aed; }
+    .ball-dot.wicket { background: #dc2626; }
+  </style>
+</head>
+<body>
+
+  <div id="status">Waiting for controller...</div>
+  <div id="event-banner">FOUR!</div>
+
+  <div class="score-bar">
+    <div class="team-box">
+      <div class="team-name" id="team-name">TEAM A</div>
+      <div class="score-pill"><span id="runs">0</span>-<span id="wickets">0</span></div>
+      <div class="overs-box">
+        <span>OVERS</span>
+        <span class="overs-val" id="overs">0.0</span>
+      </div>
+    </div>
+
+    <div class="batters-box">
+      <div class="player-row striker">
+        <span><span class="striker-dot">▸</span><span id="striker-name">Batter 1</span></span>
+        <span id="striker-score">0 (0)</span>
+      </div>
+      <div class="player-row">
+        <span style="padding-left: 14px;" id="nonstriker-name">Batter 2</span>
+        <span id="nonstriker-score">0 (0)</span>
+      </div>
+    </div>
+
+    <div class="bowler-box">
+      <div class="bowler-top">
+        <span id="bowler-name">Bowler</span>
+        <span id="bowler-fig">0-0 (0.0)</span>
+      </div>
+      <div class="this-over" id="this-over"></div>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const roomCode = (params.get('room') || 'MATCH1').toUpperCase();
+    const peerId = 'CRICKET-OVERLAY-' + roomCode;
+
+    const statusEl = document.getElementById('status');
+    const bannerEl = document.getElementById('event-banner');
+    let bannerTimer = null;
+
+    statusEl.textContent = `Room: ${roomCode} (Waiting for Phone 2...)`;
+
+    const peer = new Peer(peerId);
+
+    peer.on('open', () => {
+      console.log('Overlay ready on ID:', peerId);
+    });
+
+    peer.on('connection', (conn) => {
+      statusEl.textContent = 'Connected!';
+      statusEl.classList.add('connected');
+
+      conn.on('data', (state) => {
+        renderState(state);
+      });
+
+      conn.on('close', () => {
+        statusEl.classList.remove('connected');
+        statusEl.textContent = 'Controller disconnected. Waiting...';
+      });
+    });
+
+    function formatOvers(balls) {
+      return `${Math.floor(balls / 6)}.${balls % 6}`;
+    }
+
+    function renderState(s) {
+      document.getElementById('team-name').textContent = s.teamName || 'TEAM A';
+      document.getElementById('runs').textContent = s.runs;
+      document.getElementById('wickets').textContent = s.wickets;
+      document.getElementById('overs').textContent = formatOvers(s.balls);
+
+      document.getElementById('striker-name').textContent = s.striker.name;
+      document.getElementById('striker-score').textContent = `${s.striker.runs} (${s.striker.balls})`;
+
+      document.getElementById('nonstriker-name').textContent = s.nonStriker.name;
+      document.getElementById('nonstriker-score').textContent = `${s.nonStriker.runs} (${s.nonStriker.balls})`;
+
+      document.getElementById('bowler-name').textContent = s.bowler.name;
+      document.getElementById('bowler-fig').textContent = `${s.bowler.wickets}-${s.bowler.runs} (${formatOvers(s.bowler.balls)})`;
+
+      const overEl = document.getElementById('this-over');
+      overEl.innerHTML = '';
+      (s.thisOver || []).forEach((ball) => {
+        const dot = document.createElement('div');
+        dot.className = 'ball-dot';
+        if (ball === '4') dot.classList.add('four');
+        if (ball === '6') dot.classList.add('six');
+        if (ball === 'W') dot.classList.add('wicket');
+        dot.textContent = ball;
+        overEl.appendChild(dot);
+      });
+
+      if (s.bannerText) {
+        triggerBanner(s.bannerText, s.bannerType);
+      }
+    }
+
+    function triggerBanner(text, type) {
+      clearTimeout(bannerTimer);
+      bannerEl.textContent = text;
+      bannerEl.className = 'show ' + (type || '');
+      bannerTimer = setTimeout(() => {
+        bannerEl.className = '';
+      }, 2800);
+    }
+  </script>
+</body>
+</html>
