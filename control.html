@@ -112,13 +112,12 @@
 </head>
 <body>
 
-  <!-- Password Connection Bar -->
   <div class="card">
     <div class="live-summary">
       <div class="big-score" id="ui-score">0-0 (0.0)</div>
       <div class="status-dot" id="conn-badge">Disconnected</div>
     </div>
-    <label>Match Password (Letters & Numbers)</label>
+    <label>Match Password (Letters &amp; Numbers)</label>
     <div class="row">
       <input
         type="text"
@@ -130,7 +129,6 @@
     </div>
   </div>
 
-  <!-- Scoring Keypad -->
   <div class="card">
     <label>Runs (Legal Delivery)</label>
     <div class="grid-4">
@@ -144,7 +142,7 @@
       <button class="btn-util" onclick="undoLast()">UNDO</button>
     </div>
 
-    <label style="margin-top: 10px;">Extras & Strike</label>
+    <label style="margin-top: 10px;">Extras &amp; Strike</label>
     <div class="grid-3">
       <button class="btn-extra" onclick="addExtra('WD')">Wide (+1)</button>
       <button class="btn-extra" onclick="addExtra('NB')">No Ball (+1)</button>
@@ -152,7 +150,6 @@
     </div>
   </div>
 
-  <!-- Quick Names Editor -->
   <div class="card">
     <div class="row" style="margin-bottom: 8px;">
       <div style="flex:1;">
@@ -176,9 +173,7 @@
     </div>
     <button class="btn-util" style="width:100%; background:#334155;" onclick="resetMatch()">Reset Full Match</button>
   </div>
-
   <script>
-    // PASTE YOUR FIREBASE REALTIME DATABASE URL BELOW (NO TRAILING SLASH)
     const DB_URL = "https://cricket-live-35909-default-rtdb.asia-southeast1.firebasedatabase.app/";
 
     const defaultState = () => ({
@@ -257,7 +252,7 @@
           body: JSON.stringify(state)
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
-        badge.textContent = 'Connected ✓';
+        badge.textContent = 'Connected';
         badge.classList.add('online');
       } catch (err) {
         badge.textContent = 'Error - Check DB URL';
@@ -332,29 +327,37 @@
     }
 
     function swapStrike() {
-saveHistory();
-[state.striker, state.nonStriker] = [state.nonStriker, state.striker];
-sync();
-}
-function updateNames() {
-state.teamName = document.getElementById('in-team').value;
-state.striker.name = document.getElementById('in-striker').value;
-state.nonStriker.name = document.getElementById('in-nonstriker').value;
-state.bowler.name = document.getElementById('in-bowler').value;
-sync();
-}
-function undoLast() {
-if (historyStack.length === 0) return;
-state = JSON.parse(historyStack.pop());
-sync();
-}
-function resetMatch() {
-if (!confirm('Reset the entire scoreboard?')) return;
-saveHistory();
-state = defaultState();
-sync();
-}
-if ('wakeLock' in navigator) {
-navigator.wakeLock.request('screen').catch(() => {});
-}
-updateUI();
+      saveHistory();
+      [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
+      sync();
+    }
+
+    function updateNames() {
+      state.teamName = document.getElementById('in-team').value;
+      state.striker.name = document.getElementById('in-striker').value;
+      state.nonStriker.name = document.getElementById('in-nonstriker').value;
+      state.bowler.name = document.getElementById('in-bowler').value;
+      sync();
+    }
+
+    function undoLast() {
+      if (historyStack.length === 0) return;
+      state = JSON.parse(historyStack.pop());
+      sync();
+    }
+
+    function resetMatch() {
+      if (!confirm('Reset the entire scoreboard?')) return;
+      saveHistory();
+      state = defaultState();
+      sync();
+    }
+
+    if ('wakeLock' in navigator) {
+      navigator.wakeLock.request('screen').catch(() => {});
+    }
+
+    updateUI();
+  </script>
+</body>
+</html>
