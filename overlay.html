@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cricket Live Overlay</title>
-  <script src="https://unpkg.com"></script>
   <style>
     * {
       box-sizing: border-box;
@@ -22,23 +21,6 @@
       flex-direction: column;
       justify-content: flex-end;
       padding: 24px;
-    }
-
-    #status {
-      position: fixed;
-      top: 12px;
-      left: 12px;
-      background: rgba(0, 0, 0, 0.7);
-      color: #fbbf24;
-      padding: 6px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 600;
-      transition: opacity 0.5s ease;
-    }
-    #status.connected {
-      opacity: 0;
-      pointer-events: none;
     }
 
     #event-banner {
@@ -177,12 +159,11 @@
 </head>
 <body>
 
-  <div id="status">Waiting for controller...</div>
   <div id="event-banner">FOUR!</div>
 
   <div class="score-bar">
     <div class="team-box">
-      <div class="team-name" id="team-name">TEAM A</div>
+      <div class="team-name" id="team-name">SOCIETY XI</div>
       <div class="score-pill"><span id="runs">0</span>-<span id="wickets">0</span></div>
       <div class="overs-box">
         <span>OVERS</span>
@@ -211,34 +192,24 @@
   </div>
 
   <script>
-    const params = new URLSearchParams(window.location.search);
-    const roomCode = (params.get('room') || 'MATCH1').toUpperCase();
-    const peerId = 'CRICKET-OVERLAY-' + roomCode;
+    // PASTE YOUR FIREBASE REALTIME DATABASE URL BELOW (NO TRAILING SLASH)
+    const DB_URL = "https://cricket-live-35909-default-rtdb.asia-southeast1.firebasedatabase.app/";
 
-    const statusEl = document.getElementById('status');
+    const params = new URLSearchParams(window.location.search);
+    // Keep only alphanumeric characters for the password
+    const matchPass = (params.get('pass') || 'MATCH1').replace(/[^a-zA-Z0-9]/g, '');
+
     const bannerEl = document.getElementById('event-banner');
     let bannerTimer = null;
+    let lastBannerId = null;
 
-    statusEl.textContent = `Room: ${roomCode} (Waiting for Phone 2...)`;
-
-    const peer = new Peer(peerId);
-
-    peer.on('open', () => {
-      console.log('Overlay ready on ID:', peerId);
-    });
-
-    peer.on('connection', (conn) => {
-      statusEl.textContent = 'Connected!';
-      statusEl.classList.add('connected');
-
-      conn.on('data', (state) => {
-        renderState(state);
-      });
-
-      conn.on('close', () => {
-        statusEl.classList.remove('connected');
-        statusEl.textContent = 'Controller disconnected. Waiting...';
-      });
+    // Listen directly to the Firebase path matching your alphanumeric password
+    const evtSource = new EventSource(`${DB_URL}/matches/${matchPass}.json`);
+    evtSource.addEventListener('put', (e) => {
+      const payload = JSON.parse(e.data);
+      if (payload && payload.data) {
+        renderState(payload.data);
+      }
     });
 
     function formatOvers(balls) {
@@ -247,18 +218,22 @@
 
     function renderState(s) {
       document.getElementById('team-name').textContent = s.teamName || 'TEAM A';
-      document.getElementById('runs').textContent = s.runs;
-      document.getElementById('wickets').textContent = s.wickets;
-      document.getElementById('overs').textContent = formatOvers(s.balls);
+      document.getElementById('runs').textContent = s.runs ?? 0;
+      document.getElementById('wickets').textContent = s.wickets ?? 0;
+      document.getElementById('overs').textContent = formatOvers(s.balls ?? 0);
 
-      document.getElementById('striker-name').textContent = s.striker.name;
-      document.getElementById('striker-score').textContent = `${s.striker.runs} (${s.striker.balls})`;
-
-      document.getElementById('nonstriker-name').textContent = s.nonStriker.name;
-      document.getElementById('nonstriker-score').textContent = `${s.nonStriker.runs} (${s.nonStriker.balls})`;
-
-      document.getElementById('bowler-name').textContent = s.bowler.name;
-      document.getElementById('bowler-fig').textContent = `${s.bowler.wickets}-${s.bowler.runs} (${formatOvers(s.bowler.balls)})`;
+      if (s.striker) {
+        document.getElementById('striker-name').textContent = s.striker.name;
+        document.getElementById('striker-score').textContent = `${s.striker.runs} (${s.striker.balls})`;
+      }
+      if (s.nonStriker) {
+        document.getElementById('nonstriker-name').textContent = s.nonStriker.name;
+        document.getElementById('nonstriker-score').textContent = `${s.nonStriker.runs} (${s.nonStriker.balls})`;
+      }
+      if (s.bowler) {
+        document.getElementById('bowler-name').textContent = s.bowler.name;
+        document.getElementById('bowler-fig').textContent = `${s.bowler.wickets}-${s.bowler.runs} (${formatOvers(s.bowler.balls)})`;
+      }
 
       const overEl = document.getElementById('this-over');
       overEl.innerHTML = '';
@@ -272,7 +247,8 @@
         overEl.appendChild(dot);
       });
 
-      if (s.bannerText) {
+      if (s.bannerText && s.bannerId !== lastBannerId) {
+        lastBannerId = s.bannerId;
         triggerBanner(s.bannerText, s.bannerType);
       }
     }
