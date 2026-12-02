@@ -23,6 +23,7 @@
     .btn-util { background: #475569; font-size: 13px; padding: 10px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .live-summary { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .big-score { font-size: 30px; font-weight: 900; color: #facc15; }
     .status-dot { font-size: 11px; padding: 4px 10px; border-radius: 99px; background: #7f1d1d; color: #fecaca; font-weight: 700; }
@@ -33,8 +34,11 @@
     .mode-btn { padding: 20px; font-size: 18px; text-align: left; display: flex; flex-direction: column; gap: 4px; border: 1px solid rgba(255,255,255,0.12); }
     .mode-sub { font-size: 12px; font-weight: 400; color: #cbd5e1; }
     .team-badge-mini { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #334155; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
-    .modal-box { background: #1e293b; border: 2px solid #3b82f6; border-radius: 16px; padding: 20px; max-width: 380px; width: 100%; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.84); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .modal-box { background: #1e293b; border: 2px solid #3b82f6; border-radius: 16px; padding: 20px; max-width: 390px; width: 100%; }
+    .innings-alert-bar { background: linear-gradient(90deg, #0284c7, #2563eb); border: 2px solid #facc15; border-radius: 12px; padding: 14px; margin-bottom: 12px; text-align: center; }
+    .wtype-btn { background: #0f172a; border: 2px solid #475569; padding: 10px; font-size: 13px; border-radius: 8px; }
+    .wtype-btn.active { border-color: #ef4444; background: #7f1d1d; }
   </style>
 </head>
 <body>
@@ -68,11 +72,20 @@
 
   <!-- SCREEN 2: LIVE SCORER & STREAM CONTROLLER -->
   <div id="scorer-screen" class="hidden">
+    <div id="end-innings-box" class="innings-alert-bar hidden">
+      <div style="font-weight:900; font-size:16px; margin-bottom:6px;" id="end-innings-title">1st Innings Overs Completed!</div>
+      <div style="font-size:12px; color:#e2e8f0; margin-bottom:10px;">Full player scorecard is now showing on the live stream.</div>
+      <div class="row">
+        <button id="btn-start-2nd" class="btn-success" style="flex:1; font-size:15px;" onclick="switchInnings(true)">Click to Start 2nd Innings →</button>
+        <button class="btn-util" onclick="toggleScorecardOverlay()">Hide Card</button>
+      </div>
+    </div>
+
     <div class="card">
       <div class="live-summary">
         <div style="display:flex; align-items:center; gap:8px;">
           <img id="ui-team-logo" class="team-badge-mini hidden" src="" alt="" />
-          <div class="big-score" id="ui-score">0-0 (0.0)</div>
+          <div class="big-score" id="ui-score">0-0 (0.0/8)</div>
         </div>
         <div class="status-dot" id="conn-badge">Stream Locked</div>
       </div>
@@ -84,7 +97,6 @@
       </div>
     </div>
 
-    <!-- TEAM SELECTORS (AUCTION MODE) -->
     <div id="auction-teams-card" class="card hidden">
       <div class="row">
         <div style="flex:1;">
@@ -98,7 +110,6 @@
       </div>
     </div>
 
-    <!-- SCORING KEYPAD -->
     <div class="card">
       <label>Runs (Legal Delivery)</label>
       <div class="grid-4">
@@ -119,12 +130,12 @@
         <button class="btn-util" onclick="swapStrike()">Swap Strike</button>
       </div>
       <div class="row" style="margin-top:8px;">
-        <button class="btn-util" style="flex:1; background:#0369a1;" onclick="switchInnings()">2nd Innings / Target</button>
-        <button class="btn-util" style="flex:1;" onclick="changeMode()">Change Mode</button>
+        <button class="btn-util" style="flex:1; background:#0369a1;" onclick="switchInnings(false)">2nd Innings</button>
+        <button class="btn-util" style="flex:1;" onclick="toggleScorecardOverlay()">Show/Hide Stats</button>
+        <button class="btn-util" style="flex:1;" onclick="changeMode()">Mode</button>
       </div>
     </div>
 
-    <!-- ACTIVE PLAYERS (DROPDOWNS FOR AUCTION, TEXT INPUTS FOR MANUAL) -->
     <div class="card">
       <div id="manual-team-row" class="row" style="margin-bottom:8px;">
         <div style="flex:1;">
@@ -161,14 +172,30 @@
         </div>
       </div>
 
-      <button class="btn-util" style="width:100%; background:#334155;" onclick="resetMatch()">Reset Full Match</button>
+      <button class="btn-util" style="width:100%; background:#334155;" onclick="resetMatch()">Reset Match Score</button>
     </div>
   </div>
 
-  <!-- NEXT BATTER MODAL (FOR WICKETS) -->
+  <!-- WICKET MODAL (HOW OUT + NEXT BATTER) -->
   <div id="wicket-modal" class="modal-backdrop hidden">
     <div class="modal-box">
-      <h3 style="margin-bottom:8px;">☝️ Wicket! Select Next Batter</h3>
+      <h3 style="margin-bottom:10px;">☝️ Wicket! How Out?</h3>
+      <div class="grid-2" style="margin-bottom:12px;">
+        <button type="button" class="wtype-btn active" id="wt-Bowled" onclick="selectWicketType('Bowled')">Bowled</button>
+        <button type="button" class="wtype-btn" id="wt-Caught" onclick="selectWicketType('Caught')">Caught</button>
+        <button type="button" class="wtype-btn" id="wt-Hit Wicket" onclick="selectWicketType('Hit Wicket')">Hit Wicket</button>
+        <button type="button" class="wtype-btn" id="wt-Run Out" onclick="selectWicketType('Run Out')">Run Out</button>
+      </div>
+
+      <div id="runout-who-wrap" class="hidden" style="margin-bottom:12px;">
+        <label>Who Got Run Out?</label>
+        <select id="runout-who-sel">
+          <option value="striker">Striker</option>
+          <option value="nonStriker">Non-Striker</option>
+        </select>
+      </div>
+
+      <label>Next Batter</label>
       <select id="modal-next-batter-sel" class="hidden" style="margin-bottom:12px;"></select>
       <input type="text" id="modal-next-batter-in" placeholder="Enter next batter name" style="margin-bottom:12px;" />
       <div class="row">
@@ -182,9 +209,9 @@
 
     let isAuctionMode = false;
     let loadedAuction = null;
-    let bowlerStatsMap = {};
     let isConnected = false;
     let historyStack = [];
+    let selectedWicketType = 'Bowled';
 
     const generateToken = () => Math.random().toString(36).substring(2) + Date.now().toString(36);
 
@@ -201,6 +228,9 @@
       striker: { name: 'Batter 1', runs: 0, balls: 0 },
       nonStriker: { name: 'Batter 2', runs: 0, balls: 0 },
       bowler: { name: 'Bowler 1', runs: 0, wickets: 0, balls: 0 },
+      battingCard: {},
+      bowlingCard: {},
+      showScorecard: false,
       thisOver: [],
       bannerText: '',
       bannerType: '',
@@ -209,6 +239,35 @@
     });
 
     let state = defaultState();
+
+    function recordPlayerStats() {
+      if (state.striker && state.striker.name) {
+        state.battingCard[state.striker.name] = {
+          name: state.striker.name,
+          runs: state.striker.runs,
+          balls: state.striker.balls,
+          out: state.battingCard[state.striker.name]?.out || false,
+          howOut: state.battingCard[state.striker.name]?.howOut || ''
+        };
+      }
+      if (state.nonStriker && state.nonStriker.name) {
+        state.battingCard[state.nonStriker.name] = {
+          name: state.nonStriker.name,
+          runs: state.nonStriker.runs,
+          balls: state.nonStriker.balls,
+          out: state.battingCard[state.nonStriker.name]?.out || false,
+          howOut: state.battingCard[state.nonStriker.name]?.howOut || ''
+        };
+      }
+      if (state.bowler && state.bowler.name) {
+        state.bowlingCard[state.bowler.name] = {
+          name: state.bowler.name,
+          runs: state.bowler.runs,
+          wickets: state.bowler.wickets,
+          balls: state.bowler.balls
+        };
+      }
+    }
 
     function showAuctionPrompt() {
       document.getElementById('auction-code-box').classList.remove('hidden');
@@ -235,7 +294,6 @@
 
         loadedAuction = data;
         isAuctionMode = true;
-        bowlerStatsMap = {};
         state = defaultState();
         state.maxOvers = data.overs || 8;
 
@@ -251,7 +309,6 @@
     function startWithoutAuction() {
       isAuctionMode = false;
       loadedAuction = null;
-      bowlerStatsMap = {};
       state = defaultState();
 
       document.getElementById('auction-teams-card').classList.add('hidden');
@@ -265,6 +322,7 @@
 
       document.getElementById('mode-screen').classList.add('hidden');
       document.getElementById('scorer-screen').classList.remove('hidden');
+      recordPlayerStats();
       updateUI();
     }
 
@@ -273,7 +331,6 @@
       document.getElementById('scorer-screen').classList.add('hidden');
       document.getElementById('mode-screen').classList.remove('hidden');
     }
-
     function setupAuctionUI() {
       document.getElementById('auction-teams-card').classList.remove('hidden');
       document.getElementById('manual-team-row').classList.add('hidden');
@@ -336,27 +393,32 @@
       state.striker = { name: s1.value || 'Batter 1', runs: 0, balls: 0 };
       state.nonStriker = { name: s2.value || 'Batter 2', runs: 0, balls: 0 };
       const bName = sb.value || 'Bowler 1';
-      state.bowler = bowlerStatsMap[bName] || { name: bName, runs: 0, wickets: 0, balls: 0 };
+      state.bowler = state.bowlingCard[bName] ? { ...state.bowlingCard[bName] } : { name: bName, runs: 0, wickets: 0, balls: 0 };
 
+      recordPlayerStats();
       sync();
     }
 
     function onAuctionPlayerSelect() {
+      recordPlayerStats();
       const s1Name = document.getElementById('sel-striker').value;
       const s2Name = document.getElementById('sel-nonstriker').value;
-      if (state.striker.name !== s1Name) state.striker = { name: s1Name, runs: 0, balls: 0 };
-      if (state.nonStriker.name !== s2Name) state.nonStriker = { name: s2Name, runs: 0, balls: 0 };
+      state.striker = state.battingCard[s1Name] ? { ...state.battingCard[s1Name] } : { name: s1Name, runs: 0, balls: 0 };
+      state.nonStriker = state.battingCard[s2Name] ? { ...state.battingCard[s2Name] } : { name: s2Name, runs: 0, balls: 0 };
+      recordPlayerStats();
       sync();
     }
 
     function onAuctionBowlerSelect() {
-      bowlerStatsMap[state.bowler.name] = { ...state.bowler };
+      recordPlayerStats();
       const newName = document.getElementById('sel-bowler').value;
-      state.bowler = bowlerStatsMap[newName] ? { ...bowlerStatsMap[newName] } : { name: newName, runs: 0, wickets: 0, balls: 0 };
+      state.bowler = state.bowlingCard[newName] ? { ...state.bowlingCard[newName] } : { name: newName, runs: 0, wickets: 0, balls: 0 };
+      recordPlayerStats();
       sync();
     }
+
     function promptNewBowler() {
-      bowlerStatsMap[state.bowler.name] = { ...state.bowler };
+      recordPlayerStats();
       if (isAuctionMode) {
         const sb = document.getElementById('sel-bowler');
         if (sb.options.length > 1) {
@@ -366,13 +428,20 @@
       } else {
         const nextB = prompt('Enter new bowler name:', '');
         if (!nextB) return;
-        state.bowler = bowlerStatsMap[nextB] ? { ...bowlerStatsMap[nextB] } : { name: nextB, runs: 0, wickets: 0, balls: 0 };
+        state.bowler = state.bowlingCard[nextB] ? { ...state.bowlingCard[nextB] } : { name: nextB, runs: 0, wickets: 0, balls: 0 };
+        recordPlayerStats();
         sync();
       }
     }
 
-    function switchInnings() {
-      if (!confirm(`End 1st Innings (${state.runs}-${state.wickets}) and start 2nd Innings chase?`)) return;
+    function toggleScorecardOverlay() {
+      recordPlayerStats();
+      state.showScorecard = !state.showScorecard;
+      sync();
+    }
+
+    function switchInnings(skipConfirm) {
+      if (!skipConfirm && !confirm(`End 1st Innings (${state.runs}-${state.wickets}) and start 2nd Innings chase?`)) return;
       saveHistory();
       const targetRuns = state.runs + 1;
       state.target = targetRuns;
@@ -381,7 +450,11 @@
       state.wickets = 0;
       state.balls = 0;
       state.thisOver = [];
-      bowlerStatsMap = {};
+      state.battingCard = {};
+      state.bowlingCard = {};
+      state.showScorecard = false;
+
+      document.getElementById('end-innings-box').classList.add('hidden');
 
       if (isAuctionMode) {
         const batSel = document.getElementById('sel-bat-team');
@@ -397,11 +470,31 @@
         state.striker = { name: 'Batter 1', runs: 0, balls: 0 };
         state.nonStriker = { name: 'Batter 2', runs: 0, balls: 0 };
         state.bowler = { name: 'Bowler 1', runs: 0, wickets: 0, balls: 0 };
+        recordPlayerStats();
         sync('2ND INNINGS', '');
       }
     }
 
+    function selectWicketType(type) {
+      selectedWicketType = type;
+      ['Bowled', 'Caught', 'Hit Wicket', 'Run Out'].forEach(t => {
+        const btn = document.getElementById('wt-' + t);
+        if (btn) btn.classList.toggle('active', t === type);
+      });
+
+      const roWrap = document.getElementById('runout-who-wrap');
+      const roSel = document.getElementById('runout-who-sel');
+      if (type === 'Run Out') {
+        roSel.options[0].text = `Striker (${state.striker.name})`;
+        roSel.options[1].text = `Non-Striker (${state.nonStriker.name})`;
+        roWrap.classList.remove('hidden');
+      } else {
+        roWrap.classList.add('hidden');
+      }
+    }
+
     function openWicketModal() {
+      selectWicketType('Bowled');
       const modal = document.getElementById('wicket-modal');
       const sel = document.getElementById('modal-next-batter-sel');
       const inp = document.getElementById('modal-next-batter-in');
@@ -430,23 +523,66 @@
         ? document.getElementById('modal-next-batter-sel').value
         : (document.getElementById('modal-next-batter-in').value.trim() || 'New Batter');
 
+      const wType = selectedWicketType;
+      const whoOut = (wType === 'Run Out') ? document.getElementById('runout-who-sel').value : 'striker';
+
       closeWicketModal();
       saveHistory();
+
       state.wickets += 1;
       state.balls += 1;
-      state.striker.balls += 1;
       state.bowler.balls += 1;
-      state.bowler.wickets += 1;
       state.thisOver.push('W');
 
-      state.striker = { name: nextName, runs: 0, balls: 0 };
+      // Credit wicket to bowler only if NOT a Run Out
+      if (wType !== 'Run Out') {
+        state.bowler.wickets += 1;
+        state.striker.balls += 1;
+      }
+
+      recordPlayerStats();
+
+      const outBatterName = (whoOut === 'nonStriker') ? state.nonStriker.name : state.striker.name;
+      if (state.battingCard[outBatterName]) {
+        state.battingCard[outBatterName].out = true;
+        state.battingCard[outBatterName].howOut = wType;
+      }
+
+      if (whoOut === 'nonStriker') {
+        state.nonStriker = { name: nextName, runs: 0, balls: 0 };
+      } else {
+        state.striker = { name: nextName, runs: 0, balls: 0 };
+      }
+
+      recordPlayerStats();
 
       if (state.balls % 6 === 0) {
         [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
         setTimeout(() => { state.thisOver = []; sync(); }, 2500);
       }
 
-      sync('WICKET!', 'wicket');
+      checkEndOfInnings();
+      const bannerLabel = (wType === 'Run Out') ? 'RUN OUT!' : `WICKET (${wType.toUpperCase()})!`;
+      sync(bannerLabel, 'wicket');
+    }
+    function checkEndOfInnings() {
+      const maxBalls = (state.maxOvers || 8) * 6;
+      if (state.balls >= maxBalls) {
+        recordPlayerStats();
+        state.showScorecard = true;
+        const box = document.getElementById('end-innings-box');
+        const title = document.getElementById('end-innings-title');
+        const btn2nd = document.getElementById('btn-start-2nd');
+
+        if (state.innings === 1) {
+          title.textContent = `1st Innings Over! (${state.runs}-${state.wickets})`;
+          btn2nd.classList.remove('hidden');
+        } else {
+          title.textContent = `Match Completed! (${state.runs}-${state.wickets})`;
+          btn2nd.classList.add('hidden');
+        }
+        box.classList.remove('hidden');
+      }
     }
 
     function sanitizePassword(el) {
@@ -470,7 +606,7 @@
       const btn = document.getElementById('connect-btn');
 
       if (pass.length < 6) {
-        alert('Password must be at least 6 alphanumeric characters (matching your Firebase Security Rules).');
+        alert('Password must be at least 6 alphanumeric characters.');
         return;
       }
 
@@ -502,6 +638,7 @@
     }
 
     async function sync(bannerText = '', bannerType = '') {
+      recordPlayerStats();
       state.bannerText = bannerText;
       state.bannerType = bannerType;
       if (bannerText) state.bannerId = Date.now();
@@ -569,6 +706,8 @@
         state.thisOver.push(runs === 0 ? '•' : String(runs));
       }
 
+      recordPlayerStats();
+
       if (runs % 2 === 1) {
         [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
       }
@@ -582,6 +721,7 @@
       if (runs === 4) { bText = 'FOUR!'; bType = 'four'; }
       if (runs === 6) { bText = 'SIX!'; bType = 'six'; }
 
+      checkEndOfInnings();
       sync(bText, bType);
     }
 
@@ -606,27 +746,39 @@
       state.striker.name = document.getElementById('in-striker').value;
       state.nonStriker.name = document.getElementById('in-nonstriker').value;
       state.bowler.name = document.getElementById('in-bowler').value;
+      recordPlayerStats();
       sync();
     }
 
     function undoLast() {
       if (historyStack.length === 0) return;
       state = JSON.parse(historyStack.pop());
+      document.getElementById('end-innings-box').classList.add('hidden');
       sync();
     }
 
     async function resetMatch() {
-      if (!confirm('Reset the entire scoreboard and release stream lock?')) return;
+      if (!confirm('Reset the match score (keeps your teams and max overs)?')) return;
       saveHistory();
       if (isConnected && getPassword()) {
         await fetch(`${DB_URL}/matches/${getPassword()}.json`, { method: 'DELETE' }).catch(() => {});
       }
-      bowlerStatsMap = {};
+      document.getElementById('end-innings-box').classList.add('hidden');
       const keepToken = generateToken();
+      const keptOvers = state.maxOvers;
+      const keptTeam = state.teamName;
+      const keptBowlTeam = state.bowlingTeamName;
+      const keptLogo = state.teamLogo;
+
       state = defaultState();
       state.lockToken = keepToken;
+      state.maxOvers = keptOvers;
+      state.teamName = keptTeam;
+      state.bowlingTeamName = keptBowlTeam;
+      state.teamLogo = keptLogo;
+
       if (isAuctionMode) onTeamsChanged();
-      else sync();
+      else { recordPlayerStats(); sync(); }
     }
 
     if ('wakeLock' in navigator) {
