@@ -5,153 +5,74 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cricket Live Overlay</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    body { background: transparent; width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; }
 
-    body {
-      background: transparent;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      padding: 24px;
-    }
-
-    #event-banner {
+    /* End-of-Innings Broadcast Scorecard Card */
+    #scorecard-modal {
       align-self: center;
-      margin-bottom: 14px;
-      padding: 10px 36px;
-      border-radius: 8px;
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: #ffffff;
-      background: linear-gradient(90deg, #1d4ed8, #3b82f6);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-      transform: translateY(30px) scale(0.9);
-      opacity: 0;
-      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      margin: auto;
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.96));
+      border: 2px solid #3b82f6;
+      border-radius: 14px;
+      padding: 18px 22px;
+      color: #fff;
+      width: 92%;
+      max-width: 820px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.78);
+      display: none;
     }
-    #event-banner.show {
-      transform: translateY(0) scale(1);
-      opacity: 1;
+    #scorecard-modal.show { display: block; }
+    .sc-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.15); padding-bottom: 10px; margin-bottom: 12px; }
+    .sc-title { font-size: 20px; font-weight: 900; color: #facc15; display: flex; align-items: center; gap: 10px; }
+    .sc-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 20px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: #94a3b8; font-size: 11px; text-transform: uppercase; padding-bottom: 6px; border-bottom: 1px solid #334155; }
+    td { padding: 6px 0; border-bottom: 1px solid rgba(51, 65, 85, 0.45); font-weight: 700; vertical-align: middle; }
+    .num { text-align: right; }
+    .bat-status { display: block; font-size: 11px; font-weight: 600; margin-top: 1px; }
+    .bat-status.notout { color: #4ade80; }
+    .bat-status.out { color: #f87171; }
+
+    /* Event Banner */
+    #event-banner {
+      align-self: center; margin-bottom: 12px; padding: 10px 36px; border-radius: 8px; font-size: 26px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; color: #fff;
+      background: linear-gradient(90deg, #1d4ed8, #3b82f6); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      transform: translateY(30px) scale(0.9); opacity: 0; transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
+    #event-banner.show { transform: translateY(0) scale(1); opacity: 1; }
     #event-banner.four { background: linear-gradient(90deg, #0284c7, #38bdf8); }
     #event-banner.six { background: linear-gradient(90deg, #7c3aed, #c084fc); }
     #event-banner.wicket { background: linear-gradient(90deg, #b91c1c, #ef4444); }
 
+    /* 2nd Innings Target Strip */
+    #chase-strip {
+      max-width: 1100px; width: 100%; margin: 0 auto 6px auto; background: rgba(15, 23, 42, 0.92); color: #38bdf8;
+      padding: 5px 16px; border-radius: 8px; font-size: 14px; font-weight: 800; text-align: center; border: 1px solid rgba(56, 189, 248, 0.35);
+      display: none;
+    }
+    #chase-strip.show { display: block; }
+
+    /* Main Broadcast Score Bar */
     .score-bar {
-      display: flex;
-      align-items: stretch;
-      background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%);
-      color: #ffffff;
-      border-radius: 10px;
-      overflow: hidden;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      height: 68px;
-      max-width: 1100px;
-      width: 100%;
-      margin: 0 auto;
+      display: flex; align-items: stretch; background: linear-gradient(90deg, #0f172a 0%, #1e293b 100%); color: #fff;
+      border-radius: 10px; overflow: hidden; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5); border: 1px solid rgba(255, 255, 255, 0.15);
+      height: 68px; max-width: 1100px; width: 100%; margin: 0 auto;
     }
-
-    .team-box {
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
-      padding: 0 20px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-    }
-    .team-name {
-      font-size: 22px;
-      font-weight: 800;
-      letter-spacing: 1px;
-    }
-    .score-pill {
-      background: #0f172a;
-      padding: 6px 14px;
-      border-radius: 6px;
-      font-size: 26px;
-      font-weight: 900;
-      color: #facc15;
-    }
-    .overs-box {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      font-size: 13px;
-      color: #dbeafe;
-      font-weight: 600;
-    }
-    .overs-val {
-      font-size: 18px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .batters-box {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 0 20px;
-      border-right: 1px solid rgba(255, 255, 255, 0.12);
-      gap: 4px;
-    }
-    .player-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 15px;
-      font-weight: 600;
-      color: #cbd5e1;
-    }
-    .player-row.striker {
-      color: #ffffff;
-      font-weight: 800;
-    }
-    .striker-dot {
-      color: #facc15;
-      margin-right: 6px;
-    }
-
-    .bowler-box {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 0 20px;
-      gap: 6px;
-    }
-    .bowler-top {
-      display: flex;
-      justify-content: space-between;
-      font-size: 15px;
-      font-weight: 700;
-    }
-    .this-over {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .ball-dot {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #334155;
-      font-size: 11px;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #f8fafc;
-    }
+    .team-box { background: linear-gradient(135deg, #2563eb, #1d4ed8); padding: 0 18px; display: flex; align-items: center; gap: 12px; }
+    .team-logo { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,0.4); display: none; }
+    .team-name { font-size: 21px; font-weight: 800; letter-spacing: 0.5px; }
+    .score-pill { background: #0f172a; padding: 6px 14px; border-radius: 6px; font-size: 25px; font-weight: 900; color: #facc15; }
+    .overs-box { display: flex; flex-direction: column; justify-content: center; font-size: 12px; color: #dbeafe; font-weight: 600; }
+    .overs-val { font-size: 17px; font-weight: 800; color: #fff; }
+    .batters-box { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 18px; border-right: 1px solid rgba(255, 255, 255, 0.12); gap: 4px; }
+    .player-row { display: flex; justify-content: space-between; font-size: 15px; font-weight: 600; color: #cbd5e1; }
+    .player-row.striker { color: #fff; font-weight: 800; }
+    .striker-dot { color: #facc15; margin-right: 6px; }
+    .bowler-box { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 0 18px; gap: 6px; }
+    .bowler-top { display: flex; justify-content: space-between; font-size: 15px; font-weight: 700; }
+    .this-over { display: flex; align-items: center; gap: 6px; }
+    .ball-dot { width: 22px; height: 22px; border-radius: 50%; background: #334155; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; color: #f8fafc; }
     .ball-dot.four { background: #0284c7; }
     .ball-dot.six { background: #7c3aed; }
     .ball-dot.wicket { background: #dc2626; }
@@ -159,10 +80,37 @@
 </head>
 <body>
 
+  <!-- INNINGS SUMMARY CARD -->
+  <div id="scorecard-modal">
+    <div class="sc-header">
+      <div class="sc-title">
+        <img id="sc-logo" class="team-logo" src="" alt="" />
+        <span id="sc-team-title">INNINGS SUMMARY</span>
+      </div>
+      <div style="font-size:20px; font-weight:900; color:#38bdf8;" id="sc-total">0-0 (0.0)</div>
+    </div>
+    <div class="sc-grid">
+      <div>
+        <table>
+          <thead><tr><th>Batsman</th><th class="num">R</th><th class="num">B</th><th class="num">SR</th></tr></thead>
+          <tbody id="sc-bat-body"></tbody>
+        </table>
+      </div>
+      <div>
+        <table>
+          <thead><tr><th>Bowler</th><th class="num">O</th><th class="num">R</th><th class="num">W</th><th class="num">ECON</th></tr></thead>
+          <tbody id="sc-bowl-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
   <div id="event-banner">FOUR!</div>
+  <div id="chase-strip">TARGET: 0 • NEED 0 RUNS IN 0 BALLS</div>
 
   <div class="score-bar">
     <div class="team-box">
+      <img id="team-logo" class="team-logo" src="" alt="" />
       <div class="team-name" id="team-name">SOCIETY XI</div>
       <div class="score-pill"><span id="runs">0</span>-<span id="wickets">0</span></div>
       <div class="overs-box">
@@ -190,20 +138,16 @@
       <div class="this-over" id="this-over"></div>
     </div>
   </div>
-
   <script>
-    // PASTE YOUR FIREBASE REALTIME DATABASE URL BELOW (NO TRAILING SLASH)
     const DB_URL = "https://cricket-live-35909-default-rtdb.asia-southeast1.firebasedatabase.app/";
 
     const params = new URLSearchParams(window.location.search);
-    // Keep only alphanumeric characters for the password
     const matchPass = (params.get('pass') || 'MATCH1').replace(/[^a-zA-Z0-9]/g, '');
 
     const bannerEl = document.getElementById('event-banner');
     let bannerTimer = null;
     let lastBannerId = null;
 
-    // Listen directly to the Firebase path matching your alphanumeric password
     const evtSource = new EventSource(`${DB_URL}/matches/${matchPass}.json`);
     evtSource.addEventListener('put', (e) => {
       const payload = JSON.parse(e.data);
@@ -220,7 +164,29 @@
       document.getElementById('team-name').textContent = s.teamName || 'TEAM A';
       document.getElementById('runs').textContent = s.runs ?? 0;
       document.getElementById('wickets').textContent = s.wickets ?? 0;
-      document.getElementById('overs').textContent = formatOvers(s.balls ?? 0);
+      document.getElementById('overs').textContent = `${formatOvers(s.balls ?? 0)}/${s.maxOvers || 8}`;
+
+      const logoEl = document.getElementById('team-logo');
+      const scLogoEl = document.getElementById('sc-logo');
+      if (s.teamLogo) {
+        logoEl.src = s.teamLogo;
+        logoEl.style.display = 'block';
+        scLogoEl.src = s.teamLogo;
+        scLogoEl.style.display = 'block';
+      } else {
+        logoEl.style.display = 'none';
+        scLogoEl.style.display = 'none';
+      }
+
+      const chaseEl = document.getElementById('chase-strip');
+      if (s.innings === 2 && s.target) {
+        const remRuns = Math.max(0, s.target - (s.runs ?? 0));
+        const remBalls = Math.max(0, ((s.maxOvers || 8) * 6) - (s.balls ?? 0));
+        chaseEl.textContent = `TARGET: ${s.target}  •  NEED ${remRuns} RUNS IN ${remBalls} BALLS`;
+        chaseEl.classList.add('show');
+      } else {
+        chaseEl.classList.remove('show');
+      }
 
       if (s.striker) {
         document.getElementById('striker-name').textContent = s.striker.name;
@@ -246,6 +212,45 @@
         dot.textContent = ball;
         overEl.appendChild(dot);
       });
+
+      const scModal = document.getElementById('scorecard-modal');
+      if (s.showScorecard) {
+        document.getElementById('sc-team-title').textContent = `${s.teamName || 'TEAM'} — INNINGS ${s.innings || 1} STATS`;
+        document.getElementById('sc-total').textContent = `${s.runs ?? 0}-${s.wickets ?? 0} (${formatOvers(s.balls ?? 0)})`;
+
+        const batBody = document.getElementById('sc-bat-body');
+        batBody.innerHTML = '';
+        Object.values(s.battingCard || {}).forEach(b => {
+          const sr = b.balls > 0 ? ((b.runs / b.balls) * 100).toFixed(1) : '0.0';
+          const statusHtml = b.out
+            ? `<span class="bat-status out">Out • ${b.howOut || 'Dismissed'}</span>`
+            : `<span class="bat-status notout">Not Out</span>`;
+
+          batBody.innerHTML += `
+            <tr>
+              <td>
+                <div>${b.name}</div>
+                ${statusHtml}
+              </td>
+              <td class="num">${b.runs}</td>
+              <td class="num">${b.balls}</td>
+              <td class="num">${sr}</td>
+            </tr>
+          `;
+        });
+
+        const bowlBody = document.getElementById('sc-bowl-body');
+        bowlBody.innerHTML = '';
+        Object.values(s.bowlingCard || {}).forEach(bw => {
+          const ovStr = formatOvers(bw.balls);
+          const econ = bw.balls > 0 ? (bw.runs / (bw.balls / 6)).toFixed(2) : '0.00';
+          bowlBody.innerHTML += `<tr><td>${bw.name}</td><td class="num">${ovStr}</td><td class="num">${bw.runs}</td><td class="num">${bw.wickets}</td><td class="num">${econ}</td></tr>`;
+        });
+
+        scModal.classList.add('show');
+      } else {
+        scModal.classList.remove('show');
+      }
 
       if (s.bannerText && s.bannerId !== lastBannerId) {
         lastBannerId = s.bannerId;
