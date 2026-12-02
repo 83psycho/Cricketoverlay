@@ -8,6 +8,24 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     body { background: transparent; width: 100vw; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; padding: 20px; }
 
+    /* Golden Match Winner Banner */
+    #winner-banner {
+      align-self: center;
+      margin-bottom: 12px;
+      padding: 12px 34px;
+      border-radius: 10px;
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #0f172a;
+      background: linear-gradient(90deg, #facc15, #fde047);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      border: 2px solid #ffffff;
+      display: none;
+    }
+    #winner-banner.show { display: block; }
+
     /* End-of-Innings Broadcast Scorecard Card */
     #scorecard-modal {
       align-self: center;
@@ -80,7 +98,8 @@
 </head>
 <body>
 
-  <!-- INNINGS SUMMARY CARD -->
+  <div id="winner-banner">🏆 TEAM WON!</div>
+
   <div id="scorecard-modal">
     <div class="sc-header">
       <div class="sc-title">
@@ -179,7 +198,7 @@
       }
 
       const chaseEl = document.getElementById('chase-strip');
-      if (s.innings === 2 && s.target) {
+      if (s.innings === 2 && s.target && !s.winnerText) {
         const remRuns = Math.max(0, s.target - (s.runs ?? 0));
         const remBalls = Math.max(0, ((s.maxOvers || 8) * 6) - (s.balls ?? 0));
         chaseEl.textContent = `TARGET: ${s.target}  •  NEED ${remRuns} RUNS IN ${remBalls} BALLS`;
@@ -212,6 +231,14 @@
         dot.textContent = ball;
         overEl.appendChild(dot);
       });
+
+      const winEl = document.getElementById('winner-banner');
+      if (s.winnerText) {
+        winEl.textContent = `🏆 ${s.winnerText}`;
+        winEl.classList.add('show');
+      } else {
+        winEl.classList.remove('show');
+      }
 
       const scModal = document.getElementById('scorecard-modal');
       if (s.showScorecard) {
