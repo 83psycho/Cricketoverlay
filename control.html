@@ -607,28 +607,35 @@
       checkMatchStatus();
       sync(state.winnerText || bannerLabel, 'wicket');
     }
-    function checkMatchStatus() {
+    
+    function checkMatchStatus(forceAllOut = false) {
       const maxBalls = (state.maxOvers || 8) * 6;
       const maxWickets = Math.max(1, (state.squadSize || 11) - 1);
-      const isAllOut = (isAuctionMode && document.getElementById('modal-next-batter-sel')?.value === 'ALL_OUT') || (state.wickets >= maxWickets);
+      const isAllOut = forceAllOut ||
+        (isAuctionMode && document.getElementById('modal-next-batter-sel')?.value === 'ALL_OUT') ||
+        (state.wickets >= maxWickets);
 
+      // 2ND INNINGS: ONLY 2 WAYS TO WIN
       if (state.innings === 2 && state.target) {
+        const firstInningsScore = state.target - 1;
+
+        // Way 1: Chasing team scores more runs than the 1st innings team
         if (state.runs >= state.target) {
-          const wicketsLeft = Math.max(1, maxWickets - state.wickets);
-          state.winnerText = `${state.teamName} WON BY ${wicketsLeft} WICKET${wicketsLeft > 1 ? 'S' : ''}!`;
+          const wicketsRemaining = Math.max(1, maxWickets - state.wickets);
+          state.winnerText = `${state.teamName} WON BY ${wicketsRemaining} WICKET${wicketsRemaining > 1 ? 'S' : ''}!`;
           state.showScorecard = true;
           document.getElementById('winner-title').textContent = `🏆 ${state.winnerText}`;
           document.getElementById('winner-box').classList.remove('hidden');
           return;
         }
 
+        // Way 2: Defending team stops them (overs end OR all out) below target
         if (state.balls >= maxBalls || isAllOut) {
-          const firstInnRuns = state.target - 1;
-          if (state.runs === firstInnRuns) {
+          if (state.runs === firstInningsScore) {
             state.winnerText = 'MATCH TIED!';
           } else {
-            const runMargin = firstInnRuns - state.runs;
-            state.winnerText = `${state.bowlingTeamName} WON BY ${runMargin} RUN${runMargin > 1 ? 'S' : ''}!`;
+            const runsShort = firstInningsScore - state.runs;
+            state.winnerText = `${state.bowlingTeamName} WON BY ${runsShort} RUN${runsShort > 1 ? 'S' : ''}!`;
           }
           state.showScorecard = true;
           document.getElementById('winner-title').textContent = `🏆 ${state.winnerText}`;
@@ -637,6 +644,7 @@
         }
       }
 
+      // 1ST INNINGS END (Overs finished OR All Out)
       if (state.innings === 1 && (state.balls >= maxBalls || isAllOut)) {
         recordPlayerStats();
         state.showScorecard = true;
