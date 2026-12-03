@@ -194,12 +194,10 @@
         <button type="button" class="wtype-btn" id="wt-Run Out" onclick="selectWicketType('Run Out')">Run Out</button>
       </div>
 
-      <div id="runout-who-wrap" class="hidden" style="margin-bottom:12px;">
-        <label>Who Got Run Out?</label>
-        <select id="runout-who-sel" onchange="refreshYetToBatDropdown()">
-          <option value="striker">Striker</option>
-          <option value="nonStriker">Non-Striker</option>
-        </select>
+      <div id="caught-by-wrap" class="hidden" style="margin-bottom:12px;">
+        <label>Caught By (Fielder)</label>
+        <select id="caught-by-sel" class="hidden"></select>
+        <input type="text" id="caught-by-in" placeholder="Enter fielder name (optional)" />
       </div>
 
       <label>Next Batter (Yet to Bat)</label>
@@ -513,6 +511,28 @@
       } else {
         roWrap.classList.add('hidden');
       }
+
+      const caughtWrap = document.getElementById('caught-by-wrap');
+      const caughtSel = document.getElementById('caught-by-sel');
+      const caughtIn = document.getElementById('caught-by-in');
+      if (type === 'Caught') {
+        caughtWrap.classList.remove('hidden');
+        if (isAuctionMode && loadedAuction) {
+          const bowlIdx = parseInt(document.getElementById('sel-bowl-team').value) || 0;
+          const fielders = loadedAuction.teams[bowlIdx].players || [];
+          caughtSel.innerHTML = '';
+          fielders.forEach(p => caughtSel.add(new Option(p.name, p.name)));
+          caughtSel.classList.remove('hidden');
+          caughtIn.classList.add('hidden');
+        } else {
+          caughtSel.classList.add('hidden');
+          caughtIn.classList.remove('hidden');
+          caughtIn.value = '';
+        }
+      } else {
+        caughtWrap.classList.add('hidden');
+      }
+
       refreshYetToBatDropdown();
     }
 
@@ -580,6 +600,20 @@
       }
 
       recordPlayerStats();
+
+            let howOutLabel = wType;
+      if (wType === 'Caught') {
+        const fielder = isAuctionMode
+          ? document.getElementById('caught-by-sel').value
+          : document.getElementById('caught-by-in').value.trim();
+        if (fielder) howOutLabel = `Caught by ${fielder}`;
+      }
+
+      const outBatterName = (whoOut === 'nonStriker') ? state.nonStriker.name : state.striker.name;
+      if (state.battingCard[outBatterName]) {
+        state.battingCard[outBatterName].out = true;
+        state.battingCard[outBatterName].howOut = howOutLabel;
+      }
 
       const outBatterName = (whoOut === 'nonStriker') ? state.nonStriker.name : state.striker.name;
       if (state.battingCard[outBatterName]) {
