@@ -58,7 +58,7 @@
     <div id="auction-code-box" class="card hidden">
       <label>Enter Auction Sync Code</label>
       <div class="row">
-        <input type="text" id="auction-code-input" placeholder="e.g. X7K9P2" style="text-transform:uppercase; font-weight:800; letter-spacing:2px;" />
+        <input type="text" id="auction-code-input" autocomplete="off" placeholder="e.g. X7K9P2" style="text-transform:uppercase; font-weight:800; letter-spacing:2px;" />
         <button class="btn-success" style="white-space:nowrap;" onclick="loadAuctionData()">Load</button>
       </div>
       <p id="auction-load-msg" style="font-size:12px; color:#f87171; margin-top:6px;"></p>
@@ -194,6 +194,14 @@
         <button type="button" class="wtype-btn" id="wt-Run Out" onclick="selectWicketType('Run Out')">Run Out</button>
       </div>
 
+      <div id="runout-who-wrap" class="hidden" style="margin-bottom:12px;">
+        <label>Who Got Run Out?</label>
+        <select id="runout-who-sel" onchange="refreshYetToBatDropdown()">
+          <option value="striker">Striker</option>
+          <option value="nonStriker">Non-Striker</option>
+        </select>
+      </div>
+
       <div id="caught-by-wrap" class="hidden" style="margin-bottom:12px;">
         <label>Caught By (Fielder)</label>
         <select id="caught-by-sel" class="hidden"></select>
@@ -210,7 +218,7 @@
     </div>
   </div>
   <script>
-    const DB_URL = "https://cricket-live-35909-default-rtdb.asia-southeast1.firebasedatabase.app/";
+    const DB_URL = "https://firebasedatabase.app";
 
     let isAuctionMode = false;
     let loadedAuction = null;
@@ -457,7 +465,6 @@
       state.showScorecard = !state.showScorecard;
       sync();
     }
-
     function switchInnings(skipConfirm) {
       if (!skipConfirm && !confirm(`End 1st Innings (${state.runs}-${state.wickets}) and start 2nd Innings chase?`)) return;
       saveHistory();
@@ -601,7 +608,7 @@
 
       recordPlayerStats();
 
-            let howOutLabel = wType;
+      let howOutLabel = wType;
       if (wType === 'Caught') {
         const fielder = isAuctionMode
           ? document.getElementById('caught-by-sel').value
@@ -613,12 +620,6 @@
       if (state.battingCard[outBatterName]) {
         state.battingCard[outBatterName].out = true;
         state.battingCard[outBatterName].howOut = howOutLabel;
-      }
-
-      const outBatterName = (whoOut === 'nonStriker') ? state.nonStriker.name : state.striker.name;
-      if (state.battingCard[outBatterName]) {
-        state.battingCard[outBatterName].out = true;
-        state.battingCard[outBatterName].howOut = wType;
       }
 
       if (nextName !== 'ALL_OUT') {
@@ -637,11 +638,10 @@
         setTimeout(() => { state.thisOver = []; sync(); }, 2500);
       }
 
-      const bannerLabel = (wType === 'Run Out') ? 'RUN OUT!' : `WICKET (${wType.toUpperCase()})!`;
+      const bannerLabel = (wType === 'Run Out') ? 'RUN OUT!' : `WICKET (${howOutLabel.toUpperCase()})!`;
       checkMatchStatus();
       sync(state.winnerText || bannerLabel, 'wicket');
     }
-    
     function checkMatchStatus(forceAllOut = false) {
       const maxBalls = (state.maxOvers || 8) * 6;
       const maxWickets = Math.max(1, (state.squadSize || 11) - 1);
@@ -649,11 +649,9 @@
         (isAuctionMode && document.getElementById('modal-next-batter-sel')?.value === 'ALL_OUT') ||
         (state.wickets >= maxWickets);
 
-      // 2ND INNINGS: ONLY 2 WAYS TO WIN
       if (state.innings === 2 && state.target) {
         const firstInningsScore = state.target - 1;
 
-        // Way 1: Chasing team scores more runs than the 1st innings team
         if (state.runs >= state.target) {
           const wicketsRemaining = Math.max(1, maxWickets - state.wickets);
           state.winnerText = `${state.teamName} WON BY ${wicketsRemaining} WICKET${wicketsRemaining > 1 ? 'S' : ''}!`;
@@ -663,7 +661,6 @@
           return;
         }
 
-        // Way 2: Defending team stops them (overs end OR all out) below target
         if (state.balls >= maxBalls || isAllOut) {
           if (state.runs === firstInningsScore) {
             state.winnerText = 'MATCH TIED!';
@@ -678,7 +675,6 @@
         }
       }
 
-      // 1ST INNINGS END (Overs finished OR All Out)
       if (state.innings === 1 && (state.balls >= maxBalls || isAllOut)) {
         recordPlayerStats();
         state.showScorecard = true;
