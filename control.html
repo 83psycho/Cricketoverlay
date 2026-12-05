@@ -469,6 +469,7 @@
       if (!skipConfirm && !confirm(`End 1st Innings (${state.runs}-${state.wickets}) and start 2nd Innings chase?`)) return;
       saveHistory();
       const targetRuns = state.runs + 1;
+
       state.target = targetRuns;
       state.innings = 2;
       state.runs = 0;
@@ -511,7 +512,7 @@
 
       const roWrap = document.getElementById('runout-who-wrap');
       const roSel = document.getElementById('runout-who-sel');
-      if (type === 'Run Out') {
+      if (type === 'Run Out' && state.nonStriker && state.nonStriker.name !== 'Last Man') {
         roSel.options[0].text = `Striker (${state.striker.name})`;
         roSel.options[1].text = `Non-Striker (${state.nonStriker.name})`;
         roWrap.classList.remove('hidden');
@@ -556,8 +557,12 @@
         p.name !== state.nonStriker.name
       );
 
-      if (yetToBat.length === 0) {
-        sel.add(new Option('All Out (No Batters Left)', 'ALL_OUT'));
+      const isAlreadySolo = (state.nonStriker.name === 'Last Man');
+
+      if (isAlreadySolo) {
+        sel.add(new Option('All Out (Last Man Out)', 'ALL_OUT'));
+      } else if (yetToBat.length === 0) {
+        sel.add(new Option('Last Man Standing (Continue Alone)', 'LAST_MAN'));
       } else {
         yetToBat.forEach(p => sel.add(new Option(p.name, p.name)));
       }
@@ -576,7 +581,7 @@
       } else {
         sel.classList.add('hidden');
         inp.classList.remove('hidden');
-        inp.value = '';
+        inp.value = (state.nonStriker.name === 'Last Man') ? 'ALL OUT' : '';
       }
       modal.classList.remove('hidden');
     }
@@ -588,10 +593,12 @@
     function confirmWicket() {
       const nextName = isAuctionMode
         ? document.getElementById('modal-next-batter-sel').value
-        : (document.getElementById('modal-next-batter-in').value.trim() || 'New Batter');
+        : (document.getElementById('modal-next-batter-in').value.trim() || 'Last Man');
 
       const wType = selectedWicketType;
-      const whoOut = (wType === 'Run Out') ? document.getElementById('runout-who-sel').value : 'striker';
+      const whoOut = (wType === 'Run Out' && state.nonStriker.name !== 'Last Man')
+        ? document.getElementById('runout-who-sel').value
+        : 'striker';
 
       closeWicketModal();
       saveHistory();
@@ -622,8 +629,15 @@
         state.battingCard[outBatterName].howOut = howOutLabel;
       }
 
-      if (nextName !== 'ALL_OUT') {
-        if (whoOut === 'nonStriker') {
+      const isAllOutNow = (nextName === 'ALL_OUT') || (state.wickets >= state.squadSize);
+
+      if (!isAllOutNow) {
+        if (nextName === 'LAST_MAN' || nextName.toLowerCase() === 'last man') {
+          // Put the surviving batter on strike alone
+          const survivor = (whoOut === 'nonStriker') ? state.striker : state.nonStriker;
+          state.striker = { ...survivor };
+          state.nonStriker = { name: 'Last Man', runs: 0, balls: 0 };
+        } else if (whoOut === 'nonStriker') {
           state.nonStriker = { name: nextName, runs: 0, balls: 0 };
         } else {
           state.striker = { name: nextName, runs: 0, balls: 0 };
@@ -633,27 +647,61 @@
 
       if (isAuctionMode) refreshBatterDropdowns();
 
-      if (state.balls % 6 === 0) {
+      // Rotate strike at end of over ONLY if 2 real batters are at the crease
+      if (state.balls % 6 === 0 && state.nonStriker.name !== 'Last Man') {
         [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
+      }
+      if (state.balls % 6 === 0) {
         setTimeout(() => { state.thisOver = []; sync(); }, 2500);
       }
 
-      const bannerLabel = (wType === 'Run Out') ? 'RUN OUT!' : `WICKET (${howOutLabel.toUpperCase()})!`;
-      checkMatchStatus();
+      const bannerLabel = isAllOutNow
+        ? 'ALL OUT!'
+        : ((wType === 'Run Out') ? 'RUN OUT!' : `WICKET (${howOutLabel.toUpperCase()})!`);
+
+      checkMatchStatus(isAllOutNow);
       sync(state.winnerText || bannerLabel, 'wicket');
     }
-    function checkMatchStatus(forceAllOut = false) {
+    function recordPlayerStats() {
+      if (state.striker && state.striker.name && state.striker.name !== 'Last Man') {
+        state.battingCard[state.striker.name] = {
+          name: state.striker.name,
+          runs: state.striker.runs,
+          balls: state.striker.balls,
+          out: state.battingCard[state.striker.name]?.out || false,
+          howOut: state.battingCard[state.striker.name]?.howOut || ''
+        };
+      }
+      if (state.nonStriker && state.nonStriker.name && state.nonStriker.name !== 'Last Man') {
+        state.battingCard[state.nonStriker.name] = {
+          name: state.nonStriker.name,
+          runs: state.nonStriker.runs,
+          balls: state.nonStriker.balls,
+          out: state.battingCard[state.nonStriker.name]?.out || false,
+          howOut: state.battingCard[state.nonStriker.name]?.howOut || ''
+        };
+      }
+      if (state.bowler && state.bowler.name) {
+        state.bowlingCard[state.bowler.name] = {
+          name: state.bowler.name,
+          runs: state.bowler.runs,
+          wickets: state.bowler.wickets,
+          balls: state.bowler.balls
+        };
+      }
+    }
+
+    function checkMatchStatus(isAllOutFromModal = false) {
       const maxBalls = (state.maxOvers || 8) * 6;
-      const maxWickets = Math.max(1, (state.squadSize || 11) - 1);
-      const isAllOut = forceAllOut ||
-        (isAuctionMode && document.getElementById('modal-next-batter-sel')?.value === 'ALL_OUT') ||
-        (state.wickets >= maxWickets);
+      const totalPlayers = Math.max(2, state.squadSize || 11);
+      const isAllOut = isAllOutFromModal || (state.wickets >= totalPlayers);
 
-      if (state.innings === 2 && state.target) {
-        const firstInningsScore = state.target - 1;
+      if (state.innings === 2 && Number(state.target) > 0) {
+        const targetNum = Number(state.target);
+        const firstInningsScore = targetNum - 1;
 
-        if (state.runs >= state.target) {
-          const wicketsRemaining = Math.max(1, maxWickets - state.wickets);
+        if (state.runs >= targetNum) {
+          const wicketsRemaining = Math.max(1, totalPlayers - state.wickets);
           state.winnerText = `${state.teamName} WON BY ${wicketsRemaining} WICKET${wicketsRemaining > 1 ? 'S' : ''}!`;
           state.showScorecard = true;
           document.getElementById('winner-title').textContent = `🏆 ${state.winnerText}`;
@@ -764,14 +812,13 @@
         badge.classList.remove('online');
       }
     }
-
     function updateUI() {
       const ov = `${Math.floor(state.balls / 6)}.${state.balls % 6}`;
       document.getElementById('ui-score').textContent = `${state.runs}-${state.wickets} (${ov}/${state.maxOvers})`;
 
       const targetBanner = document.getElementById('ui-target-banner');
-      if (state.innings === 2 && state.target && !state.winnerText) {
-        const remRuns = Math.max(0, state.target - state.runs);
+      if (state.innings === 2 && Number(state.target) > 0 && !state.winnerText) {
+        const remRuns = Math.max(0, Number(state.target) - state.runs);
         const remBalls = Math.max(0, (state.maxOvers * 6) - state.balls);
         targetBanner.textContent = `Target: ${state.target} • Need ${remRuns} runs in ${remBalls} balls`;
         targetBanner.classList.remove('hidden');
@@ -806,12 +853,14 @@
 
       recordPlayerStats();
 
-      if (runs % 2 === 1) {
+      if (runs % 2 === 1 && state.nonStriker.name !== 'Last Man') {
         [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
       }
 
-      if (isLegal && state.balls % 6 === 0) {
+      if (isLegal && state.balls % 6 === 0 && state.nonStriker.name !== 'Last Man') {
         [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
+      }
+      if (isLegal && state.balls % 6 === 0) {
         setTimeout(() => { state.thisOver = []; sync(); }, 2500);
       }
 
@@ -819,7 +868,7 @@
       if (runs === 4) { bText = 'FOUR!'; bType = 'four'; }
       if (runs === 6) { bText = 'SIX!'; bType = 'six'; }
 
-      checkMatchStatus();
+      checkMatchStatus(false);
       sync(state.winnerText || bText, bType);
     }
 
@@ -828,11 +877,12 @@
       state.runs += 1;
       state.bowler.runs += 1;
       state.thisOver.push(type);
-      checkMatchStatus();
+      checkMatchStatus(false);
       sync(state.winnerText || (type === 'WD' ? 'WIDE' : 'NO BALL'), '');
     }
 
     function swapStrike() {
+      if (state.nonStriker.name === 'Last Man') return;
       saveHistory();
       [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
       sync();
