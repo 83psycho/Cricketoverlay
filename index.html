@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Society Cricket Tournament Center</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { background: #0b1120; color: #f8fafc; padding: 14px; max-width: 720px; margin: 0 auto; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+    .hidden { display: none !important; }
+    .row { display: flex; gap: 8px; align-items: center; }
+
+    /* Entry Screen */
+    .gate-screen { min-height: 82vh; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+    input { width: 100%; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 12px 14px; border-radius: 10px; font-size: 16px; }
+    button { border: none; border-radius: 10px; padding: 12px 18px; font-weight: 800; font-size: 14px; cursor: pointer; color: #fff; background: #2563eb; }
+    button:active { transform: scale(0.97); }
+
+    /* Top Header & Navigation Tabs */
+    .top-banner { background: linear-gradient(135deg, #1d4ed8, #0f172a); border: 1px solid #3b82f6; border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .tabs-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; background: #1e293b; padding: 6px; border-radius: 12px; border: 1px solid #334155; }
+    .tab-btn { background: transparent; color: #94a3b8; padding: 10px 6px; font-size: 12px; border-radius: 8px; }
+    .tab-btn.active { background: #2563eb; color: #fff; }
+
+    /* Tables & Badges */
+    .team-logo { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #334155; flex-shrink: 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th { text-align: left; color: #94a3b8; font-size: 11px; text-transform: uppercase; padding: 8px 4px; border-bottom: 1px solid #334155; }
+    td { padding: 8px 4px; border-bottom: 1px solid rgba(51, 65, 85, 0.5); font-weight: 700; vertical-align: middle; }
+    .num { text-align: right; }
+
+    /* Match Cards */
+    .match-card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+    .match-card.completed { border-color: #3b82f6; cursor: pointer; }
+    .match-teams { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; gap: 8px; }
+    .team-side { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 14px; }
+    .result-pill { font-size: 12px; font-weight: 800; color: #4ade80; margin-top: 4px; }
+
+    /* Scorecard Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 12px; }
+    .modal-box { background: #1e293b; border: 2px solid #3b82f6; border-radius: 16px; padding: 16px; max-width: 560px; width: 100%; max-height: 88vh; overflow-y: auto; }
+    .inn-badge { background: #0f172a; color: #facc15; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 900; margin: 10px 0 6px 0; display: flex; justify-content: space-between; }
+    .how-out { display: block; font-size: 11px; font-weight: 500; color: #94a3b8; }
+
+    /* Squads Grid */
+    .squads-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .squad-card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; }
+  </style>
+</head>
+<body>
+
+  <!-- TOURNAMENT CODE ENTRY GATE -->
+  <div id="gate-screen" class="gate-screen">
+    <div class="card" style="padding:24px;">
+      <div style="font-size:38px; margin-bottom:8px;">🏏</div>
+      <h1 style="font-size:22px; margin-bottom:6px;">Society Cricket Hub</h1>
+      <p style="color:#94a3b8; font-size:13px; margin-bottom:16px;">Enter your 6-character Tournament Code to view live Points Table, NRR, Match Scorecards &amp; Squads.</p>
+      <div class="row">
+        <input type="text" id="code-input" autocomplete="off" placeholder="e.g. X7K9P2" style="text-transform:uppercase; font-weight:800; letter-spacing:2px; text-align:center;" />
+        <button onclick="openTournament()">View</button>
+      </div>
+      <p id="gate-msg" style="font-size:12px; color:#f87171; margin-top:8px;"></p>
+    </div>
+  </div>
+
+  <!-- MAIN PUBLIC TOURNAMENT VIEW -->
+  <div id="main-view" class="hidden">
+    <div class="top-banner">
+      <div>
+        <div style="font-size:11px; text-transform:uppercase; color:#93c5fd; font-weight:800;">Official Tournament Center</div>
+        <h1 style="font-size:20px; margin-top:2px;">Tournament <span id="ui-code" style="color:#facc15;">------</span></h1>
+      </div>
+      <div class="row">
+        <button style="padding:8px 12px; font-size:12px; background:#0f172a; border:1px solid #3b82f6;" onclick="copyShareLink()">Share Link</button>
+        <button style="padding:8px 12px; font-size:12px; background:#334155;" onclick="switchTournament()">Exit</button>
+      </div>
+    </div>
+
+    <div class="tabs-bar">
+      <button class="tab-btn active" id="tab-standings" onclick="switchTab('standings')">Points &amp; NRR</button>
+      <button class="tab-btn" id="tab-matches" onclick="switchTab('matches')">Matches</button>
+      <button class="tab-btn" id="tab-stats" onclick="switchTab('stats')">Top Stats</button>
+      <button class="tab-btn" id="tab-squads" onclick="switchTab('squads')">Squads</button>
+    </div>
+
+    <!-- TAB 1: POINTS TABLE & NRR -->
+    <div id="panel-standings" class="card">
+      <h2 style="font-size:16px; margin-bottom:8px;">📊 Standings &amp; Net Run Rate</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Team</th>
+            <th class="num">P</th>
+            <th class="num">W</th>
+            <th class="num">L</th>
+            <th class="num">T</th>
+            <th class="num">NRR</th>
+            <th class="num">PTS</th>
+          </tr>
+        </thead>
+        <tbody id="standings-body"></tbody>
+      </table>
+    </div>
+
+    <!-- TAB 2: SCHEDULE & COMPLETED MATCH SCORECARDS -->
+    <div id="panel-matches" class="card hidden">
+      <h2 style="font-size:16px; margin-bottom:4px;">📅 Match Schedule &amp; Results</h2>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">Tap any completed match to view its full batting &amp; bowling scorecard.</p>
+      <div id="matches-list"></div>
+    </div>
+
+    <!-- TAB 3: TOURNAMENT LEADERBOARDS -->
+    <div id="panel-stats" class="hidden">
+      <div class="card">
+        <h2 style="font-size:16px; margin-bottom:8px; color:#fb923c;">🧡 Orange Cap (Most Runs)</h2>
+        <table>
+          <thead><tr><th>Player</th><th class="num">Inn</th><th class="num">Runs</th><th class="num">Balls</th><th class="num">SR</th></tr></thead>
+          <tbody id="bat-leaders-body"></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2 style="font-size:16px; margin-bottom:8px; color:#c084fc;">💜 Purple Cap (Most Wickets)</h2>
+        <table>
+          <thead><tr><th>Player</th><th class="num">Ov</th><th class="num">Runs</th><th class="num">Wkts</th><th class="num">Econ</th></tr></thead>
+          <tbody id="bowl-leaders-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 4: AUCTIONED SQUADS -->
+    <div id="panel-squads" class="card hidden">
+      <h2 style="font-size:16px; margin-bottom:10px;">🛡️ Team Squads &amp; Auction Prices</h2>
+      <div class="squads-grid" id="squads-grid"></div>
+    </div>
+  </div>
+
+  <!-- FULL MATCH SCORECARD POPUP -->
+  <div id="sc-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeScModal()">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <h3 id="sc-modal-title" style="color:#facc15;">Match Scorecard</h3>
+        <button style="padding:6px 12px; font-size:12px; background:#334155;" onclick="closeScModal()">Close</button>
+      </div>
+      <p id="sc-modal-result" style="font-size:13px; color:#4ade80; font-weight:800; margin-bottom:8px;"></p>
+      <div id="sc-modal-content"></div>
+    </div>
+  </div>
+  <script>
+    const DB_URL = "https://cricket-live-35909-default-rtdb.asia-southeast1.firebasedatabase.app/";
+
+    let activeCode = '';
+    let tData = null;
+    let liveStream = null;
+
+    function formatOvers(balls) {
+      return `${Math.floor((balls || 0) / 6)}.${(balls || 0) % 6}`;
+    }
+
+    function switchTab(tabName) {
+      ['standings', 'matches', 'stats', 'squads'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('active', t === tabName);
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== tabName);
+      });
+    }
+
+    function copyShareLink() {
+      const shareUrl = `${window.location.origin}${window.location.pathname}?code=${activeCode}`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(shareUrl).then(() => alert('Share link copied! Paste it in your WhatsApp group:\n' + shareUrl));
+      } else {
+        prompt('Copy this link to share:', shareUrl);
+      }
+    }
+
+    function switchTournament() {
+      if (liveStream) liveStream.close();
+      activeCode = '';
+      document.getElementById('main-view').classList.add('hidden');
+      document.getElementById('gate-screen').classList.remove('hidden');
+    }
+
+    async function openTournament(prefillCode) {
+      const code = (prefillCode || document.getElementById('code-input').value).trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      const msgEl = document.getElementById('gate-msg');
+      if (code.length < 6) {
+        msgEl.textContent = 'Please enter the 6-character Tournament Code.';
+        return;
+      }
+
+      msgEl.style.color = '#38bdf8';
+      msgEl.textContent = 'Loading tournament data...';
+
+      try {
+        let res = await fetch(`${DB_URL}/tournaments/${code}.json`);
+        let data = await res.json();
+
+        if (!data || !data.teams) {
+          const aRes = await fetch(`${DB_URL}/auctions/${code}.json`);
+          const aData = await aRes.json();
+          if (!aData || !aData.teams) {
+            msgEl.style.color = '#f87171';
+            msgEl.textContent = 'Tournament not found. Check the code and try again.';
+            return;
+          }
+          data = {
+            auctionCode: code,
+            teams: aData.teams,
+            overs: aData.overs || 8,
+            schedule: Array.from({ length: 10 }, (_, i) => ({ matchNo: i + 1, teamA: null, teamB: null })),
+            completedMatches: {},
+            standings: {}
+          };
+        }
+
+        activeCode = code;
+        tData = data;
+        document.getElementById('ui-code').textContent = code;
+        document.getElementById('gate-screen').classList.add('hidden');
+        document.getElementById('main-view').classList.remove('hidden');
+        renderAll();
+
+        if (liveStream) liveStream.close();
+        liveStream = new EventSource(`${DB_URL}/tournaments/${code}.json`);
+        liveStream.addEventListener('put', (e) => {
+          const payload = JSON.parse(e.data);
+          if (payload && payload.data && payload.data.teams) {
+            tData = payload.data;
+            renderAll();
+          }
+        });
+      } catch (err) {
+        msgEl.style.color = '#f87171';
+        msgEl.textContent = 'Connection error. Please try again.';
+      }
+    }
+    function renderAll() {
+      if (!tData) return;
+      renderStandings();
+      renderMatches();
+      renderLeaderboards();
+      renderSquads();
+    }
+
+    function renderStandings() {
+      const tbody = document.getElementById('standings-body');
+      tbody.innerHTML = '';
+
+      let rows = Object.values(tData.standings || {});
+      if (rows.length === 0 && tData.teams) {
+        rows = tData.teams.map((t, idx) => ({ teamIdx: idx, name: t.name, logo: t.logo, played: 0, won: 0, lost: 0, tied: 0, nrr: 0, pts: 0 }));
+      }
+      rows.sort((a, b) => (b.pts - a.pts) || (b.nrr - a.nrr));
+
+      rows.forEach((r, idx) => {
+        const nrrVal = Number(r.nrr || 0);
+        const nrrStr = (nrrVal >= 0 ? '+' : '') + nrrVal.toFixed(3);
+        tbody.innerHTML += `
+          <tr>
+            <td style="color:#94a3b8;">${idx + 1}</td>
+            <td style="display:flex; align-items:center; gap:8px;"><img class="team-logo" src="${r.logo || ''}" alt="" /><span>${r.name}</span></td>
+            <td class="num">${r.played || 0}</td>
+            <td class="num">${r.won || 0}</td>
+            <td class="num">${r.lost || 0}</td>
+            <td class="num">${r.tied || 0}</td>
+            <td class="num" style="color:${nrrVal >= 0 ? '#4ade80' : '#f87171'};">${nrrStr}</td>
+            <td class="num" style="color:#facc15; font-size:15px;">${r.pts || 0}</td>
+          </tr>
+        `;
+      });
+    }
+
+    function renderMatches() {
+      const listEl = document.getElementById('matches-list');
+      listEl.innerHTML = '';
+      const schedule = tData.schedule || [];
+      const completed = tData.completedMatches || {};
+
+      schedule.forEach(m => {
+        const tA = (m.teamA !== null && m.teamA !== undefined) ? tData.teams[m.teamA] : null;
+        const tB = (m.teamB !== null && m.teamB !== undefined) ? tData.teams[m.teamB] : null;
+        if (!tA && !tB) return;
+
+        const comp = completed[`match_${m.matchNo}`];
+        const card = document.createElement('div');
+        card.className = 'match-card' + (comp ? ' completed' : '');
+        if (comp) card.onclick = () => openScModal(m.matchNo);
+
+        let scoreSummary = '';
+        if (comp) {
+          const firstTeam = tData.teams[comp.batFirstIdx]?.name || 'Team 1';
+          const secondTeam = tData.teams[comp.batSecondIdx]?.name || 'Team 2';
+          scoreSummary = `
+            <div style="font-size:12px; color:#cbd5e1; margin-top:4px;">
+              ${firstTeam}: <strong>${comp.inn1Runs}-${comp.inn1Wickets} (${formatOvers(comp.inn1Balls)})</strong> &nbsp;|&nbsp;
+              ${secondTeam}: <strong>${comp.inn2Runs}-${comp.inn2Wickets} (${formatOvers(comp.inn2Balls)})</strong>
+            </div>
+            <div class="result-pill">🏆 ${comp.resultText} (Tap for Scorecard)</div>
+          `;
+        } else {
+          scoreSummary = `<div style="font-size:11px; color:#64748b; margin-top:4px;">Upcoming • ${tData.overs || 8} Overs</div>`;
+        }
+
+        card.innerHTML = `
+          <div style="font-size:11px; font-weight:800; color:#38bdf8;">MATCH ${m.matchNo}</div>
+          <div class="match-teams">
+            <div class="team-side"><img class="team-logo" src="${tA?.logo || ''}" /><span>${tA?.name || 'TBD'}</span></div>
+            <span style="font-size:12px; color:#facc15; font-weight:900;">v/s</span>
+            <div class="team-side"><span>${tB?.name || 'TBD'}</span><img class="team-logo" src="${tB?.logo || ''}" /></div>
+          </div>
+          ${scoreSummary}
+        `;
+        listEl.appendChild(card);
+      });
+
+      if (!listEl.innerHTML) {
+        listEl.innerHTML = `<p style="color:#64748b; font-size:13px;">No matches scheduled yet.</p>`;
+      }
+    }
+
+    function openScModal(matchNo) {
+      const comp = (tData.completedMatches || {})[`match_${matchNo}`];
+      if (!comp) return;
+
+      const t1Name = tData.teams[comp.batFirstIdx]?.name || '1st Innings';
+      const t2Name = tData.teams[comp.batSecondIdx]?.name || '2nd Innings';
+
+      document.getElementById('sc-modal-title').textContent = `Match ${matchNo}: ${t1Name} vs ${t2Name}`;
+      document.getElementById('sc-modal-result').textContent = `🏆 ${comp.resultText}`;
+
+      const buildInningsHtml = (teamName, runs, wkts, balls, batMap, bowlMap) => {
+        const batRows = Object.values(batMap || {}).map(b => {
+          const sr = b.balls > 0 ? ((b.runs / b.balls) * 100).toFixed(1) : '0.0';
+          const status = b.out ? `<span class="how-out">${b.howOut || 'Out'}</span>` : `<span class="how-out" style="color:#4ade80;">Not Out</span>`;
+          return `<tr><td>${b.name}${status}</td><td class="num">${b.runs}</td><td class="num">${b.balls}</td><td class="num">${sr}</td></tr>`;
+        }).join('');
+
+        const bowlRows = Object.values(bowlMap || {}).map(bw => {
+          const econ = bw.balls > 0 ? (bw.runs / (bw.balls / 6)).toFixed(2) : '0.00';
+          return `<tr><td>${bw.name}</td><td class="num">${formatOvers(bw.balls)}</td><td class="num">${bw.runs}</td><td class="num">${bw.wickets}</td><td class="num">${econ}</td></tr>`;
+        }).join('');
+
+        return `
+          <div class="inn-badge"><span>${teamName}</span><span>${runs}-${wkts} (${formatOvers(balls)})</span></div>
+          <table style="margin-bottom:8px;">
+            <thead><tr><th>Batter</th><th class="num">R</th><th class="num">B</th><th class="num">SR</th></tr></thead>
+            <tbody>${batRows || '<tr><td colspan="4" style="color:#64748b;">No batting data</td></tr>'}</tbody>
+          </table>
+          <table style="margin-bottom:14px;">
+            <thead><tr><th>Bowler</th><th class="num">O</th><th class="num">R</th><th class="num">W</th><th class="num">ECON</th></tr></thead>
+            <tbody>${bowlRows || '<tr><td colspan="5" style="color:#64748b;">No bowling data</td></tr>'}</tbody>
+          </table>
+        `;
+      };
+
+      document.getElementById('sc-modal-content').innerHTML =
+        buildInningsHtml(t1Name, comp.inn1Runs, comp.inn1Wickets, comp.inn1Balls, comp.inn1Batting, comp.inn1Bowling) +
+        buildInningsHtml(t2Name, comp.inn2Runs, comp.inn2Wickets, comp.inn2Balls, comp.inn2Batting, comp.inn2Bowling);
+
+      document.getElementById('sc-modal').classList.remove('hidden');
+    }
+
+    function closeScModal() { document.getElementById('sc-modal').classList.add('hidden'); }
+    function renderLeaderboards() {
+      const batTotals = {};
+      const bowlTotals = {};
+
+      Object.values(tData.completedMatches || {}).forEach(m => {
+        [m.inn1Batting, m.inn2Batting].forEach(card => {
+          Object.values(card || {}).forEach(b => {
+            if (!batTotals[b.name]) batTotals[b.name] = { name: b.name, inn: 0, runs: 0, balls: 0 };
+            batTotals[b.name].inn += 1;
+            batTotals[b.name].runs += (b.runs || 0);
+            batTotals[b.name].balls += (b.balls || 0);
+          });
+        });
+
+        [m.inn1Bowling, m.inn2Bowling].forEach(card => {
+          Object.values(card || {}).forEach(bw => {
+            if (!bowlTotals[bw.name]) bowlTotals[bw.name] = { name: bw.name, balls: 0, runs: 0, wickets: 0 };
+            bowlTotals[bw.name].balls += (bw.balls || 0);
+            bowlTotals[bw.name].runs += (bw.runs || 0);
+            bowlTotals[bw.name].wickets += (bw.wickets || 0);
+          });
+        });
+      });
+
+      const batBody = document.getElementById('bat-leaders-body');
+      batBody.innerHTML = '';
+      Object.values(batTotals).sort((a, b) => b.runs - a.runs).forEach(p => {
+        const sr = p.balls > 0 ? ((p.runs / p.balls) * 100).toFixed(1) : '0.0';
+        batBody.innerHTML += `<tr><td>${p.name}</td><td class="num">${p.inn}</td><td class="num" style="color:#facc15;">${p.runs}</td><td class="num">${p.balls}</td><td class="num">${sr}</td></tr>`;
+      });
+      if (!batBody.innerHTML) batBody.innerHTML = `<tr><td colspan="5" style="color:#64748b;">Complete a match to see batting stats.</td></tr>`;
+
+      const bowlBody = document.getElementById('bowl-leaders-body');
+      bowlBody.innerHTML = '';
+      Object.values(bowlTotals).sort((a, b) => (b.wickets - a.wickets) || (a.runs - b.runs)).forEach(p => {
+        const econ = p.balls > 0 ? (p.runs / (p.balls / 6)).toFixed(2) : '0.00';
+        bowlBody.innerHTML += `<tr><td>${p.name}</td><td class="num">${formatOvers(p.balls)}</td><td class="num">${p.runs}</td><td class="num" style="color:#facc15;">${p.wickets}</td><td class="num">${econ}</td></tr>`;
+      });
+      if (!bowlBody.innerHTML) bowlBody.innerHTML = `<tr><td colspan="5" style="color:#64748b;">Complete a match to see bowling stats.</td></tr>`;
+    }
+
+    function renderSquads() {
+      const grid = document.getElementById('squads-grid');
+      grid.innerHTML = '';
+      (tData.teams || []).forEach(t => {
+        const rows = (t.players || []).map(p => `
+          <tr>
+            <td>${p.name}</td>
+            <td class="num" style="color:#facc15;">${(p.price || 0).toLocaleString()}</td>
+          </tr>
+        `).join('');
+
+        grid.innerHTML += `
+          <div class="squad-card">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+              <img class="team-logo" src="${t.logo || ''}" />
+              <h3 style="font-size:15px;">${t.name}</h3>
+            </div>
+            <table>
+              <thead><tr><th>Player</th><th class="num">Sold Price</th></tr></thead>
+              <tbody>${rows || '<tr><td colspan="2" style="color:#64748b;">No players</td></tr>'}</tbody>
+            </table>
+          </div>
+        `;
+      });
+    }
+
+    const urlCode = new URLSearchParams(window.location.search).get('code');
+    if (urlCode) {
+      document.getElementById('code-input').value = urlCode.toUpperCase();
+      openTournament(urlCode);
+    }
+  </script>
+</body>
+</html>
