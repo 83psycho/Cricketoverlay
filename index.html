@@ -21,6 +21,18 @@
     .top-bar { background: linear-gradient(135deg, #1d4ed8, #0f172a); border: 1px solid #3b82f6; border-radius: 14px; padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .auth-pill { background: #0f172a; border: 1px solid #3b82f6; padding: 7px 12px; border-radius: 99px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
 
+    /* STUMPS Live Match Card */
+    .live-card { background: linear-gradient(160deg, #0f172a, #1e293b); border: 2px solid #22c55e; border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: 0 10px 25px rgba(34, 197, 94, 0.18); }
+    .live-badge { display: inline-flex; align-items: center; gap: 6px; background: #14532d; color: #4ade80; font-size: 11px; font-weight: 900; padding: 3px 10px; border-radius: 99px; }
+    .pulse-dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+    .live-score-main { font-size: 28px; font-weight: 900; color: #facc15; }
+    .over-balls { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+    .b-pill { width: 24px; height: 24px; border-radius: 50%; background: #334155; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+    .b-pill.four { background: #0284c7; }
+    .b-pill.six { background: #7c3aed; }
+    .b-pill.out { background: #dc2626; }
+
     /* Main Navigation Tabs */
     .tabs-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 12px; background: #1e293b; padding: 5px; border-radius: 12px; border: 1px solid #334155; }
     .tab-btn { background: transparent; color: #94a3b8; padding: 9px 4px; font-size: 11px; border-radius: 8px; }
@@ -71,14 +83,17 @@
 
   <!-- TOURNAMENT CODE BAR -->
   <div class="card">
-    <label>Load Tournament Code (Points, Matches &amp; Squads)</label>
+    <label>Load Tournament Code (Live Score, Points, Matches &amp; Squads)</label>
     <div class="row">
       <input type="text" id="code-input" autocomplete="off" placeholder="Enter 6-char Tournament Code (e.g. X7K9P2)" style="text-transform:uppercase; font-weight:800; letter-spacing:1.5px;" />
       <button onclick="openTournament()">Load</button>
       <button id="btn-share" class="btn-dark hidden" onclick="copyShareLink()">Share</button>
     </div>
-    <p id="tourney-status" style="font-size:12px; color:#94a3b8; margin-top:6px;">Viewing Global Career Stats. Enter a Tournament Code above for Points Table &amp; Matches.</p>
+    <p id="tourney-status" style="font-size:12px; color:#94a3b8; margin-top:6px;">Viewing Global Career Stats. Enter a Tournament Code above for Live Score, Points Table &amp; Matches.</p>
   </div>
+
+  <!-- STUMPS LIVE MATCH WIDGET (AUTO-SHOWS WHEN A MATCH IS LIVE) -->
+  <div id="live-match-box" class="live-card hidden"></div>
 
   <!-- 5 NAVIGATION TABS -->
   <div class="tabs-bar">
@@ -276,7 +291,6 @@
             return;
           }
 
-          // Preserve any existing unregistered stats if they already played matches!
           const newProfile = {
             ...(existing || {}),
             name: rawName,
@@ -453,7 +467,6 @@
     function renderCareerLeaderboards() {
       const entries = Object.entries(allPlayers);
 
-      // 1. Batting
       const batBody = document.getElementById('career-bat-body');
       batBody.innerHTML = '';
       entries
@@ -478,7 +491,6 @@
         });
       if (!batBody.innerHTML) batBody.innerHTML = `<tr><td colspan="7" style="color:#64748b;">No career batting stats recorded yet.</td></tr>`;
 
-      // 2. Bowling
       const bowlBody = document.getElementById('career-bowl-body');
       bowlBody.innerHTML = '';
       entries
@@ -501,7 +513,6 @@
         });
       if (!bowlBody.innerHTML) bowlBody.innerHTML = `<tr><td colspan="7" style="color:#64748b;">No career bowling stats recorded yet.</td></tr>`;
 
-      // 3. Fielding
       const fieldBody = document.getElementById('career-field-body');
       fieldBody.innerHTML = '';
       entries
@@ -650,9 +661,19 @@
         tourneyStream = new EventSource(`${DB_URL}/tournaments/${code}.json`);
         tourneyStream.addEventListener('put', (e) => {
           const payload = JSON.parse(e.data);
-          if (payload && payload.data && payload.data.teams) {
+          if (!payload) return;
+          if (payload.path === '/' && payload.data && payload.data.teams) {
             tData = payload.data;
             renderTournamentPanels();
+          } else if (payload.path && tData) {
+            const subKey = payload.path.replace('/', '');
+            if (subKey === 'liveMatch') {
+              tData.liveMatch = payload.data;
+              renderTournamentPanels();
+            } else if (subKey === 'completedMatches' || subKey === 'standings') {
+              tData[subKey] = payload.data || {};
+              renderTournamentPanels();
+            }
           }
         });
       } catch (err) {
@@ -663,6 +684,73 @@
 
     function renderTournamentPanels() {
       if (!tData) return;
+
+      // 0. STUMPS Live Match Widget
+      const liveBox = document.getElementById('live-match-box');
+      const lm = tData.liveMatch;
+      if (lm && lm.teamName) {
+        const crr = (lm.balls || 0) > 0 ? ((lm.runs || 0) / (lm.balls / 6)).toFixed(2) : '0.00';
+        const s1Sr = (lm.striker?.balls || 0) > 0 ? (((lm.striker.runs || 0) / lm.striker.balls) * 100).toFixed(1) : '0.0';
+        const s2Sr = (lm.nonStriker?.balls || 0) > 0 ? (((lm.nonStriker.runs || 0) / lm.nonStriker.balls) * 100).toFixed(1) : '0.0';
+        const bwEcon = (lm.bowler?.balls || 0) > 0 ? (((lm.bowler.runs || 0) / (lm.bowler.balls / 6))).toFixed(2) : '0.00';
+
+        let chaseHtml = '';
+        if (lm.winnerText) {
+          chaseHtml = `<div style="background:#14532d; color:#facc15; padding:6px 10px; border-radius:8px; font-weight:900; font-size:13px; margin:8px 0;">🏆 ${lm.winnerText}</div>`;
+        } else if (lm.innings === 2 && Number(lm.target) > 0) {
+          const remR = Math.max(0, Number(lm.target) - (lm.runs || 0));
+          const remB = Math.max(0, ((lm.maxOvers || 8) * 6) - (lm.balls || 0));
+          const rrr = remB > 0 ? (remR / (remB / 6)).toFixed(2) : '0.00';
+          chaseHtml = `<div style="background:#0f172a; color:#38bdf8; padding:6px 10px; border-radius:8px; font-weight:800; font-size:12px; margin:8px 0;">Target: ${lm.target} • Need ${remR} runs in ${remB} balls (RRR: ${rrr})</div>`;
+        }
+
+        const ballsHtml = (lm.thisOver || []).map(b => {
+          const cls = b === '4' ? 'four' : (b === '6' ? 'six' : (b === 'W' ? 'out' : ''));
+          return `<span class="b-pill ${cls}">${b}</span>`;
+        }).join('');
+
+        const nonStrikerRow = (lm.nonStriker && lm.nonStriker.name !== 'Last Man')
+          ? `<tr><td>${lm.nonStriker.name}</td><td class="num">${lm.nonStriker.runs || 0}</td><td class="num">${lm.nonStriker.balls || 0}</td><td class="num">${lm.nonStriker.fours || 0}</td><td class="num">${lm.nonStriker.sixes || 0}</td><td class="num">${s2Sr}</td></tr>`
+          : '';
+
+        liveBox.innerHTML = `
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <span class="live-badge"><span class="pulse-dot"></span>LIVE • MATCH ${lm.matchNo || 1} (INN ${lm.innings || 1})</span>
+            <span style="font-size:12px; color:#94a3b8; font-weight:800;">CRR: ${crr}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              ${lm.teamLogo ? `<img class="team-logo" src="${lm.teamLogo}" />` : ''}
+              <div>
+                <div style="font-size:17px; font-weight:900;">${lm.teamName}</div>
+                <div style="font-size:11px; color:#94a3b8;">vs ${lm.bowlingTeamName || 'Opponents'}</div>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="live-score-main">${lm.runs || 0}-${lm.wickets || 0}</div>
+              <div style="font-size:12px; color:#cbd5e1; font-weight:700;">Overs: ${formatOvers(lm.balls)} / ${lm.maxOvers || 8}</div>
+            </div>
+          </div>
+          ${chaseHtml}
+          <table style="margin-top:8px;">
+            <thead><tr><th>Batter</th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th><th class="num">SR</th></tr></thead>
+            <tbody>
+              <tr><td style="color:#facc15;">${lm.striker?.name || 'Batter'}*</td><td class="num">${lm.striker?.runs || 0}</td><td class="num">${lm.striker?.balls || 0}</td><td class="num">${lm.striker?.fours || 0}</td><td class="num">${lm.striker?.sixes || 0}</td><td class="num">${s1Sr}</td></tr>
+              ${nonStrikerRow}
+            </tbody>
+          </table>
+          <table style="margin-top:8px;">
+            <thead><tr><th>Bowler</th><th class="num">O</th><th class="num">R</th><th class="num">W</th><th class="num">Econ</th></tr></thead>
+            <tbody>
+              <tr><td>${lm.bowler?.name || 'Bowler'}</td><td class="num">${formatOvers(lm.bowler?.balls)}</td><td class="num">${lm.bowler?.runs || 0}</td><td class="num">${lm.bowler?.wickets || 0}</td><td class="num">${bwEcon}</td></tr>
+            </tbody>
+          </table>
+          <div class="over-balls"><span style="font-size:11px; color:#94a3b8; font-weight:700; align-self:center; margin-right:4px;">This Over:</span>${ballsHtml}</div>
+        `;
+        liveBox.classList.remove('hidden');
+      } else {
+        liveBox.classList.add('hidden');
+      }
 
       // 1. Points & NRR
       const tbody = document.getElementById('standings-body');
@@ -804,7 +892,6 @@
     }
     function closeScModal() { document.getElementById('sc-modal').classList.add('hidden'); }
 
-    // Live Stream of All Career Players
     const playersStream = new EventSource(`${DB_URL}/players.json`);
     playersStream.addEventListener('put', (e) => {
       const payload = JSON.parse(e.data);
