@@ -68,7 +68,7 @@
 
     <button class="btn-primary mode-btn" onclick="showAuctionPrompt()">
       <span>🏆 Play With Auction</span>
-      <span class="mode-sub">Enter your 6-character Auction Code to open the 10-Match Schedule, Points Table &amp; Career Sync.</span>
+      <span class="mode-sub">Enter your 6-character Auction Code to open the 10-Match Schedule, Points Table &amp; Live STUMPS Sync.</span>
     </button>
 
     <div id="auction-code-box" class="card hidden">
@@ -576,7 +576,7 @@
       if (!isAuctionMode || !loadedAuction?.syncCode) return;
       recalculateStandings();
       await fetch(`${DB_URL}/tournaments/${loadedAuction.syncCode}.json`, {
-        method: 'PUT',
+        method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           auctionCode: loadedAuction.syncCode,
@@ -1002,6 +1002,7 @@
       checkMatchStatus(isAllOutNow);
       sync(state.winnerText || bannerLabel, 'wicket');
     }
+
     function recordPlayerStats() {
       if (state.striker && state.striker.name && state.striker.name !== 'Last Man') {
         state.battingCard[state.striker.name] = {
@@ -1025,7 +1026,6 @@
         };
       }
     }
-
     async function syncPermanentPlayerCareerStats(matchRecord) {
       const matchPlayers = new Set();
       if (isAuctionMode && loadedAuction) {
@@ -1116,6 +1116,7 @@
         } catch (err) {}
       }
     }
+
     async function saveCompletedMatchToTournament(winnerIdx, isAllOutInn2) {
       if (matchResultSaved) return;
       matchResultSaved = true;
@@ -1148,7 +1149,16 @@
 
       if (isAuctionMode && activeMatchIndex !== null) {
         tournamentData.completedMatches[`match_${matchRecord.matchNo}`] = matchRecord;
-        await saveTournamentToFirebase();
+        recalculateStandings();
+        await fetch(`${DB_URL}/tournaments/${loadedAuction.syncCode}.json`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            completedMatches: tournamentData.completedMatches,
+            standings: tournamentData.standings,
+            updatedAt: Date.now()
+          })
+        }).catch(() => {});
       }
       await syncPermanentPlayerCareerStats(matchRecord);
     }
@@ -1199,7 +1209,6 @@
         document.getElementById('end-innings-box').classList.remove('hidden');
       }
     }
-
     function sanitizePassword(el) {
       el.value = el.value.replace(/[^a-zA-Z0-9]/g, '');
       isConnected = false;
@@ -1249,6 +1258,7 @@
       historyStack.push(JSON.stringify(state));
       if (historyStack.length > 30) historyStack.shift();
     }
+
     async function sync(bannerText = '', bannerType = '') {
       recordPlayerStats();
       state.bannerText = bannerText;
@@ -1257,6 +1267,18 @@
 
       updateUI();
       if (navigator.vibrate) navigator.vibrate(35);
+
+      if (isAuctionMode && loadedAuction?.syncCode) {
+        const livePayload = {
+          ...state,
+          matchNo: (activeMatchIndex !== null) ? tournamentData.schedule[activeMatchIndex].matchNo : 1
+        };
+        fetch(`${DB_URL}/tournaments/${loadedAuction.syncCode}/liveMatch.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(livePayload)
+        }).catch(() => {});
+      }
 
       if (!isConnected) return;
 
@@ -1380,6 +1402,9 @@
       saveHistory();
       if (isConnected && getPassword()) {
         await fetch(`${DB_URL}/matches/${getPassword()}.json`, { method: 'DELETE' }).catch(() => {});
+      }
+      if (isAuctionMode && loadedAuction?.syncCode) {
+        await fetch(`${DB_URL}/tournaments/${loadedAuction.syncCode}/liveMatch.json`, { method: 'DELETE' }).catch(() => {});
       }
       document.getElementById('end-innings-box').classList.add('hidden');
       document.getElementById('winner-box').classList.add('hidden');
