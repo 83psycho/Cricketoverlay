@@ -3,275 +3,293 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Cricket Tournament &amp; Score Controller</title>
+  <title>Cricket Scorer Controller — Society Multi-Division</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { background: #0f172a; color: #f8fafc; padding: 14px; max-width: 600px; margin: 0 auto; }
-    .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; border: 1px solid #334155; }
-    .row { display: flex; gap: 8px; align-items: center; }
-    input, select { background: #0f172a; border: 1px solid #475569; color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 14px; width: 100%; }
-    button { border: none; border-radius: 10px; font-weight: 700; font-size: 14px; padding: 12px 10px; cursor: pointer; color: #fff; transition: transform 0.08s ease; }
-    button:active { transform: scale(0.95); }
-    .btn-primary { background: #2563eb; }
-    .btn-primary.connected { background: #16a34a; }
-    .btn-success { background: #16a34a; }
-    .btn-run { background: #334155; font-size: 20px; }
-    .btn-four { background: #0284c7; font-size: 20px; }
-    .btn-six { background: #7c3aed; font-size: 20px; }
-    .btn-wicket { background: #dc2626; font-size: 18px; }
-    .btn-extra { background: #d97706; font-size: 14px; }
-    .btn-util { background: #475569; font-size: 13px; padding: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .live-summary { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .big-score { font-size: 28px; font-weight: 900; color: #facc15; }
-    .status-dot { font-size: 11px; padding: 4px 10px; border-radius: 99px; background: #7f1d1d; color: #fecaca; font-weight: 700; }
-    .status-dot.online { background: #14532d; color: #bbf7d0; }
-    label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; font-weight: 700; }
+    body { background: #0b1120; color: #f8fafc; padding: 12px; max-width: 540px; margin: 0 auto; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
     .hidden { display: none !important; }
-    .mode-screen { min-height: 85vh; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
-    .mode-btn { padding: 20px; font-size: 18px; text-align: left; display: flex; flex-direction: column; gap: 4px; border: 1px solid rgba(255,255,255,0.12); }
-    .mode-sub { font-size: 12px; font-weight: 400; color: #cbd5e1; }
-    .team-badge-mini { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #334155; flex-shrink: 0; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
-    .modal-box { background: #1e293b; border: 2px solid #3b82f6; border-radius: 16px; padding: 20px; max-width: 400px; width: 100%; }
-    .innings-alert-bar { background: linear-gradient(90deg, #0284c7, #2563eb); border: 2px solid #facc15; border-radius: 12px; padding: 14px; margin-bottom: 12px; text-align: center; }
-    .winner-alert-bar { background: linear-gradient(135deg, #15803d, #16a34a); border: 2px solid #facc15; border-radius: 12px; padding: 16px; margin-bottom: 12px; text-align: center; }
-    .wtype-btn { background: #0f172a; border: 2px solid #475569; padding: 10px; font-size: 13px; border-radius: 8px; }
-    .wtype-btn.active { border-color: #ef4444; background: #7f1d1d; }
-    .sticky-teams { position: sticky; top: 8px; z-index: 20; background: #1e293b; border: 1px solid #475569; box-shadow: 0 10px 25px rgba(0,0,0,0.5); }
-    .team-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .team-chip { background: #0f172a; border: 2px solid #3b82f6; border-radius: 99px; padding: 6px 12px 6px 6px; display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13px; cursor: grab; user-select: none; }
-    .team-chip.selected { border-color: #facc15; background: #1e3a8a; }
-    .match-row-card { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
-    .match-row-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .match-slots-wrap { display: flex; align-items: center; gap: 8px; }
-    .team-slot { flex: 1; min-height: 46px; background: #1e293b; border: 2px dashed #475569; border-radius: 8px; padding: 6px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; cursor: pointer; font-size: 13px; font-weight: 700; }
-    .team-slot.filled { border-style: solid; border-color: #3b82f6; }
-    .vs-badge { font-weight: 900; font-size: 12px; color: #facc15; }
-    .slot-clear { background: #dc2626; color: #fff; border-radius: 50%; width: 20px; height: 20px; font-size: 11px; padding: 0; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    th { text-align: left; color: #94a3b8; padding: 6px 4px; border-bottom: 1px solid #334155; font-size: 11px; }
-    td { padding: 7px 4px; border-bottom: 1px solid rgba(51,65,85,0.5); font-weight: 700; }
-    .num { text-align: right; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .status { font-size: 12px; padding: 4px 10px; border-radius: 99px; background: #7f1d1d; color: #fecaca; font-weight: 700; }
+    .status.online { background: #14532d; color: #bbf7d0; }
+
+    .score-display { text-align: center; padding: 8px 0; }
+    .score-main { font-size: 40px; font-weight: 900; color: #facc15; letter-spacing: -1px; }
+    .target-banner { font-size: 13px; color: #38bdf8; font-weight: 700; margin-top: 4px; background: #0f172a; padding: 6px; border-radius: 8px; }
+
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+
+    button {
+      border: none; border-radius: 12px; padding: 14px 6px; font-size: 16px; font-weight: 800;
+      cursor: pointer; color: #fff; background: #334155; transition: transform 0.08s;
+    }
+    button:active { transform: scale(0.95); }
+    .btn-run { background: #2563eb; }
+    .btn-four { background: #0284c7; }
+    .btn-six { background: #7c3aed; }
+    .btn-out { background: #dc2626; }
+    .btn-extra { background: #d97706; }
+    .btn-util { background: #475569; font-size: 14px; padding: 11px 6px; }
+    .btn-connect { background: #2563eb; font-size: 14px; padding: 10px 14px; }
+    .btn-connect.connected { background: #16a34a; }
+    .btn-green { background: #16a34a; font-size: 14px; padding: 12px; }
+
+    label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; font-weight: 700; }
+    input, select, textarea { width: 100%; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 10px; border-radius: 8px; font-size: 14px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+
+    .mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; background: #1e293b; padding: 5px; border-radius: 12px; border: 1px solid #334155; }
+    .mode-tab { background: transparent; color: #94a3b8; font-size: 13px; padding: 10px; border-radius: 8px; }
+    .mode-tab.active { background: #2563eb; color: #fff; }
+
+    .div-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
+    .div-pill { background: #0f172a; border: 1px solid #475569; color: #94a3b8; padding: 9px 6px; font-size: 13px; border-radius: 10px; }
+    .div-pill.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+
+    .banner-box { background: #0f172a; border: 2px solid #f59e0b; border-radius: 12px; padding: 12px; text-align: center; margin-bottom: 12px; }
+    .banner-box h3 { color: #facc15; margin-bottom: 6px; font-size: 16px; }
+    .banner-box.winner { border-color: #22c55e; background: #052e16; }
+    .banner-box.winner h3 { color: #4ade80; font-size: 18px; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .modal-box { background: #1e293b; border: 2px solid #dc2626; border-radius: 16px; padding: 18px; max-width: 400px; width: 100%; max-height: 90vh; overflow-y: auto; }
+    .wtype-btn { padding: 10px 6px; font-size: 13px; background: #0f172a; border: 1px solid #475569; }
+    .wtype-btn.active { background: #dc2626; border-color: #f87171; }
+    .team-badge { display: flex; align-items: center; gap: 8px; background: #0f172a; padding: 8px; border-radius: 8px; border: 1px solid #334155; }
+    .team-badge img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #334155; }
+
+    .sched-row { display: grid; grid-template-columns: 44px 1fr 24px 1fr auto; gap: 6px; align-items: center; background: #0f172a; padding: 8px; border-radius: 8px; margin-bottom: 6px; border: 1px solid #334155; }
+    .sched-row.done { border-color: #16a34a; opacity: 0.85; }
+    .sched-row select { padding: 6px; font-size: 12px; }
+    .btn-mini { padding: 7px 9px; font-size: 11px; border-radius: 7px; }
   </style>
 </head>
 <body>
 
-  <!-- SCREEN 1: MODE SELECTOR -->
-  <div id="mode-screen" class="mode-screen">
-    <div style="text-align:center; margin-bottom:6px;">
-      <h1 style="font-size:26px;">🏏 Match Controller</h1>
-      <p style="color:#94a3b8; font-size:13px; margin-top:4px;">Choose how you want to set up your tournament or match</p>
-    </div>
+<body>
 
-    <button class="btn-primary mode-btn" onclick="showAuctionPrompt()">
-      <span>🏆 Play With Auction</span>
-      <span class="mode-sub">Enter your 6-character Auction Code to open the 10-Match Schedule, Points Table &amp; Live STUMPS Sync.</span>
-    </button>
-
-    <div id="auction-code-box" class="card hidden">
-      <label>Enter Auction Sync Code</label>
-      <div class="row">
-        <input type="text" id="auction-code-input" autocomplete="off" placeholder="e.g. X7K9P2" style="text-transform:uppercase; font-weight:800; letter-spacing:2px;" />
-        <button class="btn-success" style="white-space:nowrap;" onclick="loadAuctionData()">Load</button>
-      </div>
-      <p id="auction-load-msg" style="font-size:12px; color:#f87171; margin-top:6px;"></p>
-    </div>
-
-    <button class="btn-util mode-btn" style="background:#1e293b;" onclick="startWithoutAuction()">
-      <span>⚡ Play Without Auction</span>
-      <span class="mode-sub">Quick single match—type team and player names manually.</span>
-    </button>
-
-    <button class="btn-util" style="background:#7f1d1d; color:#fecaca; margin-top:12px; font-size:12px;" onclick="eraseAllDemoData()">
-      🗑️ Erase All Demo Data (Committee Showcase Reset)
-    </button>
+  <div class="header">
+    <h2>🏏 Scorer Control</h2>
+    <span id="conn-badge" class="status">Stream Locked</span>
   </div>
 
-  <!-- SCREEN 2: TOURNAMENT SCHEDULE & NRR HUB -->
-  <div id="schedule-screen" class="hidden">
-    <div class="card sticky-teams">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <label style="margin:0;">Teams Pool (Infinite Drag or Tap → Tap Slot)</label>
-        <button class="btn-util" style="padding:5px 10px; font-size:11px;" onclick="backToModeScreen()">Change Code</button>
-      </div>
-      <div class="team-pool" id="infinite-team-pool"></div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h2 style="font-size:18px;">📅 10-Match Schedule</h2>
-        <span style="font-size:11px; color:#94a3b8;">Code: <strong id="hub-code-label" style="color:#facc15;"></strong></span>
-      </div>
-      <div id="schedule-list"></div>
-    </div>
-
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h2 style="font-size:18px;">📊 Points Table &amp; NRR</h2>
-        <button class="btn-util" style="padding:5px 10px; font-size:11px; background:#7f1d1d;" onclick="resetTournamentStats()">Reset Standings</button>
-      </div>
-      <table>
-        <thead>
-          <tr>
-            <th>Team</th>
-            <th class="num">P</th>
-            <th class="num">W</th>
-            <th class="num">L</th>
-            <th class="num">T</th>
-            <th class="num">NRR</th>
-            <th class="num">PTS</th>
-          </tr>
-        </thead>
-        <tbody id="points-table-body"></tbody>
-      </table>
-    </div>
+  <!-- MODE SWITCHER -->
+  <div class="mode-tabs">
+    <button id="tab-manual" class="mode-tab active" onclick="setScoringMode('manual')">Quick Match</button>
+    <button id="tab-auction" class="mode-tab" onclick="setScoringMode('auction')">Society Tournament</button>
   </div>
 
-  <!-- SCREEN 3: LIVE SCORER & STREAM CONTROLLER -->
-  <div id="scorer-screen" class="hidden">
-    <div id="winner-box" class="winner-alert-bar hidden">
-      <div style="font-size:20px; font-weight:900; color:#facc15; margin-bottom:4px;" id="winner-title">🏆 TEAM WON!</div>
-      <div style="font-size:12px; color:#f0fdf4; margin-bottom:10px;" id="winner-sub">Result, NRR &amp; Career Player Stats saved!</div>
-      <div class="row">
-        <button class="btn-util" style="flex:1; background:#0f172a;" onclick="toggleScorecardOverlay()">Show/Hide Stats</button>
-        <button id="btn-back-schedule-win" class="btn-primary" style="flex:1;" onclick="returnToSchedule()">Back to Schedule</button>
-      </div>
+  <!-- SOCIETY TOURNAMENT SETUP CARD -->
+  <div id="auction-setup-card" class="card hidden">
+    <label>Step 1: Enter 6-Char Society Code</label>
+    <div class="row">
+      <input type="text" id="auction-code-in" maxlength="6" autocomplete="off" placeholder="e.g. X7K9P2" oninput="sanitizeAuctionCode(this)" style="text-transform:uppercase; font-weight:800; letter-spacing:2px;" />
+      <button class="btn-connect" id="btn-load-auction" onclick="loadAuctionTournament()">Load Society</button>
     </div>
+    <p id="auction-status-msg" style="font-size:12px; color:#94a3b8; margin-top:6px;">
+      One Society Code manages Men's, Women's &amp; Kids' divisions together!
+    </p>
 
-    <div id="end-innings-box" class="innings-alert-bar hidden">
-      <div style="font-weight:900; font-size:16px; margin-bottom:6px;" id="end-innings-title">1st Innings Overs Completed!</div>
-      <div style="font-size:12px; color:#e2e8f0; margin-bottom:10px;">Full player scorecard is now showing on the live stream.</div>
-      <div class="row">
-        <button id="btn-start-2nd" class="btn-success" style="flex:1; font-size:15px;" onclick="switchInnings(true)">Click to Start 2nd Innings →</button>
-        <button class="btn-util" onclick="toggleScorecardOverlay()">Hide Card</button>
+    <div id="auction-match-controls" class="hidden" style="margin-top:12px; border-top:1px solid #334155; padding-top:12px;">
+      <!-- DIVISION SELECTOR (MEN / WOMEN / KIDS) -->
+      <label>Step 2: Select Division</label>
+      <div class="div-pills">
+        <button id="div-pill-men" class="div-pill active" onclick="selectDivision('men')">👨 Men's</button>
+        <button id="div-pill-women" class="div-pill" onclick="selectDivision('women')">👩 Women's</button>
+        <button id="div-pill-kids" class="div-pill" onclick="selectDivision('kids')">🧒 Kids'</button>
       </div>
-    </div>
 
-    <div class="card">
-      <div class="live-summary">
-        <div style="display:flex; align-items:center; gap:8px;">
-          <img id="ui-team-logo" class="team-badge-mini hidden" src="" alt="" />
-          <div class="big-score" id="ui-score">0-0 (0.0/8)</div>
+      <!-- TOURNAMENT NAME & WIDE BANNER URL -->
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label>Division Tournament Name</label>
+          <input type="text" id="div-title-in" placeholder="e.g. Premier Men's Cup" onchange="saveDivisionBranding()" />
         </div>
-        <div class="status-dot" id="conn-badge">Stream Locked</div>
-      </div>
-      <div id="ui-target-banner" style="font-size:12px; color:#38bdf8; font-weight:700; margin-bottom:8px;" class="hidden"></div>
-      <label>Stream Overlay Password (Min 6 Letters/Numbers)</label>
-      <div class="row">
-        <input type="text" id="pass-input" placeholder="e.g. SKY2026" oninput="sanitizePassword(this)" />
-        <button class="btn-primary" id="connect-btn" style="white-space:nowrap; padding:10px 16px;" onclick="connectOverlay()">Connect</button>
-      </div>
-    </div>
-
-    <div id="auction-teams-card" class="card hidden">
-      <div class="row">
-        <div style="flex:1;">
-          <label>Batting Team</label>
-          <select id="sel-bat-team" onchange="onTeamsChanged()"></select>
-        </div>
-        <div style="flex:1;">
-          <label>Bowling Team</label>
-          <select id="sel-bowl-team" onchange="onTeamsChanged()"></select>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <label>Runs (Legal Delivery)</label>
-      <div class="grid-4">
-        <button class="btn-run" onclick="addBall(0, true)">0</button>
-        <button class="btn-run" onclick="addBall(1, true)">1</button>
-        <button class="btn-run" onclick="addBall(2, true)">2</button>
-        <button class="btn-run" onclick="addBall(3, true)">3</button>
-        <button class="btn-four" onclick="addBall(4, true)">4</button>
-        <button class="btn-six" onclick="addBall(6, true)">6</button>
-        <button class="btn-wicket" onclick="openWicketModal()">OUT</button>
-        <button class="btn-util" onclick="undoLast()">UNDO</button>
-      </div>
-
-      <label style="margin-top:8px;">Extras &amp; Match Actions</label>
-      <div class="grid-3">
-        <button class="btn-extra" onclick="addExtra('WD')">Wide (+1)</button>
-        <button class="btn-extra" onclick="addExtra('NB')">No Ball (+1)</button>
-        <button class="btn-util" onclick="swapStrike()">Swap Strike</button>
-      </div>
-      <div class="row" style="margin-top:8px;">
-        <button class="btn-util" style="flex:1; background:#0369a1;" onclick="switchInnings(false)">2nd Innings</button>
-        <button class="btn-util" style="flex:1;" onclick="toggleScorecardOverlay()">Show/Hide Stats</button>
-        <button class="btn-util" style="flex:1;" id="btn-back-hub" onclick="returnToSchedule()">Schedule</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div id="manual-team-row" class="row" style="margin-bottom:8px;">
-        <div style="flex:1;">
-          <label>Batting Team Name</label>
-          <input type="text" id="in-team" onchange="updateManualNames()" />
-        </div>
-        <div style="width:90px;">
-          <label>Max Overs</label>
-          <input type="number" id="in-max-overs" value="8" onchange="updateManualNames()" />
+        <div>
+          <label>Wide Banner Image URL</label>
+          <input type="text" id="div-banner-in" placeholder="https://... (wide banner)" onchange="saveDivisionBranding()" />
         </div>
       </div>
 
-      <div class="row" style="margin-bottom:8px;">
-        <div style="flex:1;">
-          <label>Striker (*)</label>
-          <input type="text" id="in-striker" onchange="updateManualNames()" />
-          <select id="sel-striker" class="hidden" onchange="onAuctionPlayerSelect()"></select>
+      <!-- TOURNAMENT DATE & STATUS -->
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div>
+          <label>Tournament Date</label>
+          <input type="text" id="div-date-in" placeholder="e.g. 12–15 Dec 2026" onchange="saveDivisionBranding()" />
         </div>
-        <div style="flex:1;">
-          <label>Non-Striker</label>
-          <input type="text" id="in-nonstriker" onchange="updateManualNames()" />
-          <select id="sel-nonstriker" class="hidden" onchange="onAuctionPlayerSelect()"></select>
+        <div>
+          <label>Tournament Status</label>
+          <select id="div-status-sel" onchange="saveDivisionBranding()">
+            <option value="ongoing">Ongoing</option>
+            <option value="ended">Tournament Ended</option>
+          </select>
         </div>
       </div>
 
-      <div class="row" style="margin-bottom:10px;">
-        <div style="flex:1;">
+      <!-- CHAMPIONS & RUNNERS-UP (WHEN ENDED) -->
+      <div id="div-champions-wrap" class="grid-2 hidden" style="margin-bottom:10px;">
+        <div>
+          <label>🏆 Winner Team</label>
+          <select id="div-winner-sel" onchange="saveDivisionBranding()"></select>
+        </div>
+        <div>
+          <label>🥈 Runner-Up Team</label>
+          <select id="div-runner-sel" onchange="saveDivisionBranding()"></select>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+        <label style="margin:0;">Division Match Schedule (Tap Play to Score)</label>
+        <button class="btn-mini btn-util" onclick="openPublicHub()">View Hub ↗</button>
+      </div>
+      <div id="schedule-container"></div>
+
+      <div id="active-match-panel" class="hidden" style="margin-top:12px; border-top:1px solid #334155; padding-top:10px;">
+        <div style="font-size:12px; font-weight:800; color:#facc15; margin-bottom:8px;" id="active-match-banner">Scoring Match 1</div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>Batting First (Toss)</label>
+            <select id="sel-bat-team" onchange="onTeamsChanged()"></select>
+          </div>
+          <div>
+            <label>Bowling First</label>
+            <select id="sel-bowl-team" onchange="onTeamsChanged()"></select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div class="team-badge">
+            <img id="img-bat-logo" src="" alt="" />
+            <span id="lbl-bat-name" style="font-size:13px; font-weight:700;">Team A</span>
+          </div>
+          <div class="team-badge">
+            <img id="img-bowl-logo" src="" alt="" />
+            <span id="lbl-bowl-name" style="font-size:13px; font-weight:700;">Team B</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:8px;">
+          <label>Overs Per Innings</label>
+          <input type="number" id="auc-max-overs" min="1" max="50" value="8" onchange="onTeamsChanged()" />
+        </div>
+
+        <div class="grid-2" style="margin-bottom:8px;">
+          <div>
+            <label>Striker (*)</label>
+            <select id="sel-striker" onchange="onPlayersDropdownChanged()"></select>
+          </div>
+          <div>
+            <label>Non-Striker</label>
+            <select id="sel-nonstriker" onchange="onPlayersDropdownChanged()"></select>
+          </div>
+        </div>
+        <div>
           <label>Current Bowler</label>
-          <input type="text" id="in-bowler" onchange="updateManualNames()" />
-          <select id="sel-bowler" class="hidden" onchange="onAuctionBowlerSelect()"></select>
-        </div>
-        <div style="align-self:flex-end;">
-          <button class="btn-util" onclick="promptNewBowler()">New Bowler</button>
+          <select id="sel-bowler" onchange="onPlayersDropdownChanged()"></select>
         </div>
       </div>
-
-      <button class="btn-util" style="width:100%; background:#334155;" onclick="resetMatch()">Reset Match Score</button>
-    </div>
-  </div>
-  <!-- TOSS / BATTING FIRST POPUP -->
-  <div id="toss-modal" class="modal-backdrop hidden">
-    <div class="modal-box" style="text-align:center;">
-      <h3 style="margin-bottom:6px;" id="toss-match-title">Match 1 Setup</h3>
-      <p style="font-size:13px; color:#94a3b8; margin-bottom:14px;">Which team is batting first?</p>
-      <div class="grid-2" style="margin-bottom:12px;">
-        <button class="btn-primary" id="toss-btn-a" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px;" onclick="launchScheduledMatch('A')">
-          <img id="toss-logo-a" class="team-badge-mini" src="" alt="" />
-          <span id="toss-name-a">Team A</span>
-        </button>
-        <button class="btn-primary" id="toss-btn-b" style="display:flex; flex-direction:column; align-items:center; gap:6px; padding:14px;" onclick="launchScheduledMatch('B')">
-          <img id="toss-logo-b" class="team-badge-mini" src="" alt="" />
-          <span id="toss-name-b">Team B</span>
-        </button>
-      </div>
-      <button class="btn-util" style="width:100%;" onclick="closeTossModal()">Cancel</button>
     </div>
   </div>
 
-  <!-- WICKET MODAL -->
+  <!-- STREAM CONNECTION -->
+  <div class="card">
+    <label>Overlay Stream Password (Min 6 Letters/Numbers)</label>
+    <div class="row">
+      <input type="text" id="pass-input" maxlength="20" autocomplete="off" placeholder="e.g. match01" oninput="sanitizePassword(this)" />
+      <button class="btn-connect" id="connect-btn" onclick="connectOverlay()">Connect</button>
+    </div>
+  </div>
+
+  <!-- END OF INNINGS BANNER -->
+  <div id="end-innings-box" class="banner-box hidden">
+    <h3 id="end-innings-title">1st Innings Complete!</h3>
+    <p id="end-innings-sub" style="font-size:13px; color:#cbd5e1; margin-bottom:10px;">Target set for 2nd innings.</p>
+    <button id="btn-start-2nd" class="btn-green" style="width:100%;" onclick="startSecondInnings()">Start 2nd Innings (Swap Teams)</button>
+  </div>
+
+  <!-- MATCH WINNER BANNER -->
+  <div id="winner-box" class="banner-box winner hidden">
+    <h3 id="winner-title">🏆 MATCH COMPLETE!</h3>
+    <p style="font-size:12px; color:#a7f3d0; margin-top:4px;">Division Points, NRR, Worm Graph &amp; STUMPS Career Stats updated!</p>
+  </div>
+
+  <!-- LIVE SCORE & SCORING BUTTONS -->
+  <div class="card score-display">
+    <div style="font-size:12px; color:#94a3b8; text-transform:uppercase; font-weight:700;">Live Match Score</div>
+    <div class="score-main" id="ui-score">0-0 (0.0/8)</div>
+    <div id="ui-target-banner" class="target-banner hidden"></div>
+  </div>
+
+  <div class="card">
+    <label>Runs (Legal Ball)</label>
+    <div class="grid-4">
+      <button class="btn-run" onclick="addBall(0, true)">0</button>
+      <button class="btn-run" onclick="addBall(1, true)">1</button>
+      <button class="btn-run" onclick="addBall(2, true)">2</button>
+      <button class="btn-run" onclick="addBall(3, true)">3</button>
+      <button class="btn-four" onclick="addBall(4, true)">4</button>
+      <button class="btn-six" onclick="addBall(6, true)">6</button>
+      <button class="btn-out" style="grid-column: span 2;" onclick="openWicketModal()">WICKET</button>
+    </div>
+
+    <label style="margin-top:12px;">Extras &amp; Controls</label>
+    <div class="grid-3">
+      <button class="btn-extra" onclick="addExtra('WD')">Wide (+1)</button>
+      <button class="btn-extra" onclick="addExtra('NB')">No Ball (+1)</button>
+      <button class="btn-util" onclick="swapStrike()">Swap Strike</button>
+      <button class="btn-util" onclick="undoLast()">Undo</button>
+      <button class="btn-util" onclick="toggleScorecard()">Scorecard</button>
+      <button class="btn-util" style="background:#7f1d1d;" onclick="resetMatch()">Reset</button>
+    </div>
+  </div>
+
+  <!-- MANUAL NAMES -->
+  <div id="manual-names-card" class="card">
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div>
+        <label>Batting Team Name</label>
+        <input type="text" id="in-team" value="HOME TEAM" onchange="updateManualNames()" />
+      </div>
+      <div>
+        <label>Max Overs</label>
+        <input type="number" id="in-max-overs" min="1" max="50" value="8" onchange="updateManualNames()" />
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div>
+        <label>Striker (*)</label>
+        <input type="text" id="in-striker" value="Batter 1" onchange="updateManualNames()" />
+      </div>
+      <div>
+        <label>Non-Striker</label>
+        <input type="text" id="in-nonstriker" value="Batter 2" onchange="updateManualNames()" />
+      </div>
+    </div>
+    <div>
+      <label>Current Bowler</label>
+      <input type="text" id="in-bowler" value="Bowler 1" onchange="updateManualNames()" />
+    </div>
+  </div>
+
+  <!-- DISMISSAL MODAL -->
   <div id="wicket-modal" class="modal-backdrop hidden">
     <div class="modal-box">
-      <h3 style="margin-bottom:10px;">☝️ Wicket! How Out?</h3>
+      <h3 style="color:#f87171; margin-bottom:10px;">🚨 Wicket Details</h3>
+
+      <label>1. Dismissal Type</label>
       <div class="grid-2" style="margin-bottom:12px;">
-        <button type="button" class="wtype-btn active" id="wt-Bowled" onclick="selectWicketType('Bowled')">Bowled</button>
-        <button type="button" class="wtype-btn" id="wt-Caught" onclick="selectWicketType('Caught')">Caught</button>
-        <button type="button" class="wtype-btn" id="wt-Hit Wicket" onclick="selectWicketType('Hit Wicket')">Hit Wicket</button>
-        <button type="button" class="wtype-btn" id="wt-Run Out" onclick="selectWicketType('Run Out')">Run Out</button>
+        <button id="wt-Bowled" class="wtype-btn active" onclick="selectWicketType('Bowled')">Bowled</button>
+        <button id="wt-Caught" class="wtype-btn" onclick="selectWicketType('Caught')">Caught</button>
+        <button id="wt-Hit Wicket" class="wtype-btn" onclick="selectWicketType('Hit Wicket')">Hit Wicket</button>
+        <button id="wt-Run Out" class="wtype-btn" onclick="selectWicketType('Run Out')">Run Out</button>
+      </div>
+
+      <div id="caught-by-wrap" class="hidden" style="margin-bottom:12px;">
+        <label>Caught By (Fielder)</label>
+        <select id="caught-by-sel"></select>
+        <input type="text" id="caught-by-in" class="hidden" placeholder="Enter fielder name" />
       </div>
 
       <div id="runout-who-wrap" class="hidden" style="margin-bottom:12px;">
@@ -282,1155 +300,518 @@
         </select>
       </div>
 
-      <div id="caught-by-wrap" class="hidden" style="margin-bottom:12px;">
-        <label>Caught By (Fielder)</label>
-        <select id="caught-by-sel" class="hidden"></select>
-        <input type="text" id="caught-by-in" placeholder="Enter fielder name (optional)" />
-      </div>
+      <label>2. Incoming Batter (Yet to Bat)</label>
+      <select id="modal-next-batter-sel"></select>
+      <input type="text" id="modal-next-batter-in" class="hidden" placeholder="Enter next batter name" />
 
-      <label>Next Batter (Yet to Bat)</label>
-      <select id="modal-next-batter-sel" class="hidden" style="margin-bottom:12px;"></select>
-      <input type="text" id="modal-next-batter-in" placeholder="Enter next batter name" style="margin-bottom:12px;" />
-      <div class="row">
-        <button class="btn-util" style="flex:1;" onclick="closeWicketModal()">Cancel</button>
-        <button class="btn-wicket" style="flex:1;" onclick="confirmWicket()">Confirm Out</button>
+      <div class="grid-2" style="margin-top:14px;">
+        <button class="btn-util" onclick="closeWicketModal()">Cancel</button>
+        <button class="btn-out" onclick="confirmWicket()">Confirm Out</button>
       </div>
     </div>
   </div>
 
   <script>
-    const DB_URL = "https://cricket-live-35909-default-rtdb.asia-southeast1.firebasedatabase.app/";
+    const DB_URL = "https://firebasedatabase.app";
 
-    let isAuctionMode = false;
-    let loadedAuction = null;
-    let tournamentData = { schedule: [], completedMatches: {}, standings: {} };
-    let selectedTeamChipIdx = null;
-    let pendingMatchIndex = null;
-    let activeMatchIndex = null;
-    let firstInningsSummary = null;
-    let matchResultSaved = false;
-
-    let isConnected = false;
-    let historyStack = [];
-    let selectedWicketType = 'Bowled';
-
-    const generateToken = () => Math.random().toString(36).substring(2) + Date.now().toString(36);
+    const generateToken = () => Math.random().toString(36).substring(2, 12) + Date.now().toString(36);
     const normalizePlayerKey = (name) => (name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 
+    const defaultDivisionData = (divKey, teams = [], overs = 8) => {
+      const titles = { men: "Men's Tournament", women: "Women's Tournament", kids: "Kids' Tournament" };
+      return {
+        title: titles[divKey] || "Society Tournament",
+        banner: "",
+        dateText: "Dec 2026",
+        status: "ongoing",
+        winnerIdx: null,
+        runnerIdx: null,
+        overs: overs,
+        schedule: Array.from({ length: 10 }, (_, i) => ({ matchNo: i + 1, teamA: null, teamB: null })),
+        completedMatches: {},
+        standings: {},
+        liveMatch: null
+      };
+    };
+
     const defaultState = () => ({
-      teamName: 'SOCIETY XI',
+      lockToken: generateToken(),
+      division: 'men',
+      teamName: 'HOME TEAM',
+      bowlingTeamName: 'AWAY TEAM',
       teamLogo: '',
-      bowlingTeamName: 'OPPONENTS',
+      innings: 1,
+      target: 0,
+      maxOvers: 8,
+      squadSize: 11,
       runs: 0,
       wickets: 0,
       balls: 0,
-      maxOvers: 8,
-      squadSize: 11,
-      innings: 1,
-      target: null,
-      winnerText: '',
       striker: { name: 'Batter 1', runs: 0, balls: 0, fours: 0, sixes: 0 },
       nonStriker: { name: 'Batter 2', runs: 0, balls: 0, fours: 0, sixes: 0 },
-      bowler: { name: 'Bowler 1', runs: 0, wickets: 0, balls: 0 },
+      bowler: { name: 'Bowler 1', runs: 0, balls: 0, wickets: 0 },
+      thisOver: [],
+      overLogs: [],
+      wormPoints: [{ over: 0, runs: 0, wickets: 0 }],
+      fow: [],
       battingCard: {},
       bowlingCard: {},
       fieldingCard: {},
       showScorecard: false,
-      thisOver: [],
+      winnerText: '',
       bannerText: '',
       bannerType: '',
-      bannerId: 0,
-      lockToken: generateToken()
+      bannerId: 0
     });
 
     let state = defaultState();
-    function showAuctionPrompt() {
-      document.getElementById('auction-code-box').classList.remove('hidden');
+    let historyStack = [];
+    let isConnected = false;
+    let isAuctionMode = false;
+    let loadedAuction = null;
+    let societyData = null;
+    let activeDivision = 'men';
+    let activeMatchIndex = null;
+    let firstInningsSummary = null;
+    let matchResultSaved = false;
+    let selectedWicketType = 'Bowled';
+
+    function getDiv() {
+      if (!societyData.divisions[activeDivision]) {
+        societyData.divisions[activeDivision] = defaultDivisionData(activeDivision, societyData.teams, societyData.overs || 8);
+      }
+      return societyData.divisions[activeDivision];
     }
 
-    async function eraseAllDemoData() {
-      const code = prompt('Enter the 6-character Demo Auction/Tournament Code to erase (or type ALL to wipe all demo players):');
-      if (!code) return;
-      const clean = code.trim().toUpperCase();
+    function openPublicHub() {
+      const code = loadedAuction ? loadedAuction.syncCode : '';
+      window.open(`index.html${code ? '?code=' + code : ''}`, '_blank');
+    }
 
-      if (!confirm(`Permanently erase demo data for "${clean}"? This cannot be undone.`)) return;
-
-      try {
-        if (clean === 'ALL') {
-          await fetch(`${DB_URL}/players.json`, { method: 'DELETE' });
-          alert('All player profiles & career stats erased!');
-        } else {
-          await Promise.all([
-            fetch(`${DB_URL}/auctions/${clean}.json`, { method: 'DELETE' }),
-            fetch(`${DB_URL}/tournaments/${clean}.json`, { method: 'DELETE' }),
-            fetch(`${DB_URL}/matches/${clean}.json`, { method: 'DELETE' })
-          ]);
-          const wipePlayers = confirm('Also wipe all player career profiles (/players) so you start 100% fresh?');
-          if (wipePlayers) {
-            await fetch(`${DB_URL}/players.json`, { method: 'DELETE' });
-          }
-          alert(`Demo data for ${clean} completely erased!`);
-        }
-      } catch (err) {
-        alert('Error erasing demo data. Check your internet connection.');
+    function setScoringMode(mode) {
+      isAuctionMode = (mode === 'auction');
+      document.getElementById('tab-manual').classList.toggle('active', !isAuctionMode);
+      document.getElementById('tab-auction').classList.toggle('active', isAuctionMode);
+      document.getElementById('auction-setup-card').classList.toggle('hidden', !isAuctionMode);
+      document.getElementById('manual-names-card').classList.toggle('hidden', isAuctionMode);
+      if (!isAuctionMode) {
+        state.teamLogo = '';
+        updateManualNames();
       }
     }
 
-    async function loadAuctionData() {
-      const code = document.getElementById('auction-code-input').value.trim().toUpperCase();
-      const msgEl = document.getElementById('auction-load-msg');
+    function sanitizeAuctionCode(el) {
+      el.value = el.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    async function loadAuctionTournament() {
+      const code = document.getElementById('auction-code-in').value.trim().toUpperCase();
+      const msg = document.getElementById('auction-status-msg');
       if (code.length < 6) {
-        msgEl.textContent = 'Please enter the 6-character Auction Sync Code.';
+        msg.textContent = 'Please enter a valid 6-character Society Code.';
+        msg.style.color = '#f87171';
         return;
       }
-      msgEl.style.color = '#38bdf8';
-      msgEl.textContent = 'Loading tournament & teams...';
+
+      msg.textContent = 'Loading Society Hub...';
+      msg.style.color = '#38bdf8';
 
       try {
-        const res = await fetch(`${DB_URL}/auctions/${code}.json`);
-        const data = await res.json();
-        if (!data || !data.teams || data.teams.length < 2) {
-          msgEl.style.color = '#f87171';
-          msgEl.textContent = 'Invalid code or fewer than 2 teams found.';
+        const aucRes = await fetch(`${DB_URL}/auctions/${code}.json`);
+        const aucData = await aucRes.json();
+        if (!aucData || !aucData.teams || aucData.teams.length < 2) {
+          msg.textContent = 'Society Code not found. Make sure Auction was synced first.';
+          msg.style.color = '#f87171';
           return;
         }
-
-        loadedAuction = data;
-        loadedAuction.syncCode = code;
-        isAuctionMode = true;
+        loadedAuction = aucData;
 
         const tRes = await fetch(`${DB_URL}/tournaments/${code}.json`);
-        const existingT = await tRes.json();
-        if (existingT && existingT.schedule && existingT.schedule.length === 10) {
-          tournamentData = {
-            schedule: existingT.schedule,
-            completedMatches: existingT.completedMatches || {},
-            standings: existingT.standings || {}
+        let existingT = await tRes.json();
+
+        if (!existingT || !existingT.divisions) {
+          existingT = {
+            syncCode: code,
+            societyName: aucData.societyName || 'Society Cricket Hub',
+            teams: aucData.teams,
+            overs: aucData.overs || 8,
+            divisions: {
+              men: defaultDivisionData('men', aucData.teams, aucData.overs || 8),
+              women: defaultDivisionData('women', aucData.teams, aucData.overs || 8),
+              kids: defaultDivisionData('kids', aucData.teams, aucData.overs || 8)
+            },
+            updatedAt: Date.now()
           };
+          await saveSocietyToDb(existingT);
         } else {
-          tournamentData = {
-            schedule: Array.from({ length: 10 }, (_, i) => ({ matchNo: i + 1, teamA: null, teamB: null })),
-            completedMatches: {},
-            standings: {}
-          };
+          existingT.teams = aucData.teams;
+          ['men', 'women', 'kids'].forEach(d => {
+            if (!existingT.divisions[d]) existingT.divisions[d] = defaultDivisionData(d, aucData.teams, aucData.overs || 8);
+            if (!existingT.divisions[d].schedule) existingT.divisions[d].schedule = Array.from({ length: 10 }, (_, i) => ({ matchNo: i + 1, teamA: null, teamB: null }));
+            if (!existingT.divisions[d].completedMatches) existingT.divisions[d].completedMatches = {};
+            if (!existingT.divisions[d].standings) existingT.divisions[d].standings = {};
+          });
         }
 
-        recalculateStandings();
-        document.getElementById('hub-code-label').textContent = code;
-        renderTournamentHub();
+        societyData = existingT;
+        msg.textContent = `Loaded Society ${code} (${aucData.teams.length} Teams)`;
+        msg.style.color = '#4ade80';
 
-        document.getElementById('mode-screen').classList.add('hidden');
-        document.getElementById('schedule-screen').classList.remove('hidden');
+        document.getElementById('auction-match-controls').classList.remove('hidden');
+        selectDivision(activeDivision);
       } catch (err) {
-        msgEl.style.color = '#f87171';
-        msgEl.textContent = 'Network error loading auction. Check Firebase URL.';
+        msg.textContent = 'Error connecting to database.';
+        msg.style.color = '#f87171';
       }
     }
 
-    function renderTournamentHub() {
-      const poolEl = document.getElementById('infinite-team-pool');
-      poolEl.innerHTML = '';
-      loadedAuction.teams.forEach((t, idx) => {
-        const chip = document.createElement('div');
-        chip.className = 'team-chip' + (selectedTeamChipIdx === idx ? ' selected' : '');
-        chip.draggable = true;
-        chip.innerHTML = `<img class="team-badge-mini" src="${t.logo}" alt="" /><span>${t.name}</span>`;
-        chip.ondragstart = (e) => e.dataTransfer.setData('text/plain', String(idx));
-        chip.onclick = () => {
-          selectedTeamChipIdx = (selectedTeamChipIdx === idx) ? null : idx;
-          renderTournamentHub();
-        };
-        poolEl.appendChild(chip);
-      });
-
-      const listEl = document.getElementById('schedule-list');
-      listEl.innerHTML = '';
-      tournamentData.schedule.forEach((m, mIdx) => {
-        const comp = tournamentData.completedMatches[`match_${m.matchNo}`];
-        const teamA = (m.teamA !== null && m.teamA !== undefined) ? loadedAuction.teams[m.teamA] : null;
-        const teamB = (m.teamB !== null && m.teamB !== undefined) ? loadedAuction.teams[m.teamB] : null;
-
-        const card = document.createElement('div');
-        card.className = 'match-row-card';
-        card.innerHTML = `
-          <div class="match-row-top">
-            <span style="font-size:12px; font-weight:800; color:#38bdf8;">MATCH ${m.matchNo} ${comp ? '• ✅ ' + comp.resultText : ''}</span>
-            <button class="btn-success" style="padding:6px 12px; font-size:12px;" onclick="openTossModal(${mIdx})">Start Match ${m.matchNo}</button>
-          </div>
-          <div class="match-slots-wrap">
-            <div class="team-slot ${teamA ? 'filled' : ''}" id="slot-${mIdx}-A" onclick="handleSlotTap(${mIdx}, 'A')">
-              ${teamA
-                ? `<div style="display:flex; align-items:center; gap:6px;"><img class="team-badge-mini" src="${teamA.logo}" /><span>${teamA.name}</span></div><button class="slot-clear" onclick="clearSlot(event, ${mIdx}, 'A')">×</button>`
-                : `<span style="color:#64748b;">Drop / Tap Team 1</span>`}
-            </div>
-            <span class="vs-badge">v/s</span>
-            <div class="team-slot ${teamB ? 'filled' : ''}" id="slot-${mIdx}-B" onclick="handleSlotTap(${mIdx}, 'B')">
-              ${teamB
-                ? `<div style="display:flex; align-items:center; gap:6px;"><img class="team-badge-mini" src="${teamB.logo}" /><span>${teamB.name}</span></div><button class="slot-clear" onclick="clearSlot(event, ${mIdx}, 'B')">×</button>`
-                : `<span style="color:#64748b;">Drop / Tap Team 2</span>`}
-            </div>
-          </div>
-        `;
-        listEl.appendChild(card);
-
-        ['A', 'B'].forEach(side => {
-          const slotEl = document.getElementById(`slot-${mIdx}-${side}`);
-          slotEl.ondragover = (e) => e.preventDefault();
-          slotEl.ondrop = (e) => {
-            e.preventDefault();
-            const tIdx = parseInt(e.dataTransfer.getData('text/plain'));
-            if (!isNaN(tIdx)) assignTeamToSlot(mIdx, side, tIdx);
-          };
-        });
-      });
-
-      const tbody = document.getElementById('points-table-body');
-      tbody.innerHTML = '';
-      const rows = Object.values(tournamentData.standings).sort((a, b) => (b.pts - a.pts) || (b.nrr - a.nrr));
-      rows.forEach(r => {
-        const nrrStr = (r.nrr >= 0 ? '+' : '') + r.nrr.toFixed(3);
-        tbody.innerHTML += `
-          <tr>
-            <td style="display:flex; align-items:center; gap:6px;"><img class="team-badge-mini" src="${r.logo}" /><span>${r.name}</span></td>
-            <td class="num">${r.played}</td>
-            <td class="num">${r.won}</td>
-            <td class="num">${r.lost}</td>
-            <td class="num">${r.tied}</td>
-            <td class="num" style="color:${r.nrr >= 0 ? '#4ade80' : '#f87171'};">${nrrStr}</td>
-            <td class="num" style="color:#facc15; font-size:14px;">${r.pts}</td>
-          </tr>
-        `;
-      });
-    }
-
-    function handleSlotTap(mIdx, side) {
-      if (selectedTeamChipIdx !== null) {
-        assignTeamToSlot(mIdx, side, selectedTeamChipIdx);
-        selectedTeamChipIdx = null;
-        renderTournamentHub();
-      }
-    }
-
-    function assignTeamToSlot(mIdx, side, tIdx) {
-      if (side === 'A') tournamentData.schedule[mIdx].teamA = tIdx;
-      else tournamentData.schedule[mIdx].teamB = tIdx;
-      renderTournamentHub();
-      saveTournamentToFirebase();
-    }
-
-    function clearSlot(e, mIdx, side) {
-      e.stopPropagation();
-      if (side === 'A') tournamentData.schedule[mIdx].teamA = null;
-      else tournamentData.schedule[mIdx].teamB = null;
-      renderTournamentHub();
-      saveTournamentToFirebase();
-    }
-
-    function recalculateStandings() {
-      const stats = {};
-      loadedAuction.teams.forEach((t, idx) => {
-        stats[idx] = {
-          teamIdx: idx, name: t.name, logo: t.logo,
-          played: 0, won: 0, lost: 0, tied: 0, pts: 0,
-          runsFor: 0, oversFor: 0, runsAgainst: 0, oversAgainst: 0, nrr: 0
-        };
-      });
-
-      Object.values(tournamentData.completedMatches || {}).forEach(m => {
-        const a = stats[m.batFirstIdx];
-        const b = stats[m.batSecondIdx];
-        if (!a || !b) return;
-
-        a.played += 1;
-        b.played += 1;
-
-        a.runsFor += m.inn1Runs;
-        a.oversFor += m.inn1OversForNRR;
-        a.runsAgainst += m.inn2Runs;
-        a.oversAgainst += m.inn2OversForNRR;
-
-        b.runsFor += m.inn2Runs;
-        b.oversFor += m.inn2OversForNRR;
-        b.runsAgainst += m.inn1Runs;
-        b.oversAgainst += m.inn1OversForNRR;
-
-        if (m.winnerIdx === m.batFirstIdx) {
-          a.won += 1; a.pts += 2; b.lost += 1;
-        } else if (m.winnerIdx === m.batSecondIdx) {
-          b.won += 1; b.pts += 2; a.lost += 1;
-        } else {
-          a.tied += 1; b.tied += 1; a.pts += 1; b.pts += 1;
-        }
-      });
-
-      Object.values(stats).forEach(s => {
-        const forRate = s.oversFor > 0 ? (s.runsFor / s.oversFor) : 0;
-        const againstRate = s.oversAgainst > 0 ? (s.runsAgainst / s.oversAgainst) : 0;
-        s.nrr = Number((forRate - againstRate).toFixed(3));
-      });
-
-      tournamentData.standings = stats;
-    }
-
-    async function saveTournamentToFirebase() {
-      if (!isAuctionMode || !loadedAuction?.syncCode) return;
-      recalculateStandings();
+    async function saveSocietyToDb(obj = societyData) {
+      if (!obj || !loadedAuction) return;
+      obj.updatedAt = Date.now();
       await fetch(`${DB_URL}/tournaments/${loadedAuction.syncCode}.json`, {
-        method: 'PATCH',
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          auctionCode: loadedAuction.syncCode,
-          teams: loadedAuction.teams,
-          overs: loadedAuction.overs,
-          schedule: tournamentData.schedule,
-          completedMatches: tournamentData.completedMatches,
-          standings: tournamentData.standings,
-          updatedAt: Date.now()
-        })
+        body: JSON.stringify(obj)
       }).catch(() => {});
     }
 
-    async function resetTournamentStats() {
-      if (!confirm('Clear all completed match results & reset Points/NRR to zero?')) return;
-      tournamentData.completedMatches = {};
-      recalculateStandings();
-      renderTournamentHub();
-      await saveTournamentToFirebase();
+    function selectDivision(divKey) {
+      activeDivision = divKey;
+      state.division = divKey;
+      ['men', 'women', 'kids'].forEach(d => {
+        document.getElementById('div-pill-' + d).classList.toggle('active', d === divKey);
+      });
+
+      const div = getDiv();
+      document.getElementById('div-title-in').value = div.title || '';
+      document.getElementById('div-banner-in').value = div.banner || '';
+      document.getElementById('div-date-in').value = div.dateText || '';
+      document.getElementById('div-status-sel').value = div.status || 'ongoing';
+
+      const winSel = document.getElementById('div-winner-sel');
+      const runSel = document.getElementById('div-runner-sel');
+      winSel.innerHTML = '<option value="">-- Select Winner --</option>';
+      runSel.innerHTML = '<option value="">-- Select Runner-Up --</option>';
+      societyData.teams.forEach((t, idx) => {
+        winSel.add(new Option(t.name, idx));
+        runSel.add(new Option(t.name, idx));
+      });
+      if (div.winnerIdx !== null && div.winnerIdx !== undefined) winSel.value = div.winnerIdx;
+      if (div.runnerIdx !== null && div.runnerIdx !== undefined) runSel.value = div.runnerIdx;
+
+      document.getElementById('div-champions-wrap').classList.toggle('hidden', div.status !== 'ended');
+      document.getElementById('active-match-panel').classList.add('hidden');
+      activeMatchIndex = null;
+      renderScheduleUI();
     }
-    function openTossModal(mIdx) {
-      const m = tournamentData.schedule[mIdx];
+
+    async function saveDivisionBranding() {
+      if (!societyData) return;
+      const div = getDiv();
+      div.title = document.getElementById('div-title-in').value.trim() || "Society Tournament";
+      div.banner = document.getElementById('div-banner-in').value.trim();
+      div.dateText = document.getElementById('div-date-in').value.trim() || "Dec 2026";
+      div.status = document.getElementById('div-status-sel').value;
+
+      const wVal = document.getElementById('div-winner-sel').value;
+      const rVal = document.getElementById('div-runner-sel').value;
+      div.winnerIdx = wVal !== '' ? parseInt(wVal) : null;
+      div.runnerIdx = rVal !== '' ? parseInt(rVal) : null;
+
+      document.getElementById('div-champions-wrap').classList.toggle('hidden', div.status !== 'ended');
+      await saveSocietyToDb();
+    }
+
+    function renderScheduleUI() {
+      const container = document.getElementById('schedule-container');
+      container.innerHTML = '';
+      const teams = societyData.teams;
+      const div = getDiv();
+
+      div.schedule.forEach((m, idx) => {
+        const isDone = Boolean(div.completedMatches[`match_${m.matchNo}`]);
+        const row = document.createElement('div');
+        row.className = 'sched-row' + (isDone ? ' done' : '');
+
+        const selA = document.createElement('select');
+        const selB = document.createElement('select');
+        selA.add(new Option('Team A', ''));
+        selB.add(new Option('Team B', ''));
+        teams.forEach((t, tIdx) => {
+          selA.add(new Option(t.name, tIdx));
+          selB.add(new Option(t.name, tIdx));
+        });
+        if (m.teamA !== null && m.teamA !== undefined) selA.value = m.teamA;
+        if (m.teamB !== null && m.teamB !== undefined) selB.value = m.teamB;
+
+        selA.onchange = () => { div.schedule[idx].teamA = selA.value === '' ? null : parseInt(selA.value); saveSocietyToDb(); };
+        selB.onchange = () => { div.schedule[idx].teamB = selB.value === '' ? null : parseInt(selB.value); saveSocietyToDb(); };
+
+        const btn = document.createElement('button');
+        btn.className = 'btn-mini ' + (isDone ? 'btn-util' : 'btn-green');
+        btn.textContent = isDone ? 'Done' : 'Play';
+        btn.onclick = () => selectScheduledMatch(idx);
+
+        row.innerHTML = `<span style="font-size:11px; font-weight:800; color:#94a3b8;">M${m.matchNo}</span>`;
+        row.appendChild(selA);
+        const vs = document.createElement('span');
+        vs.textContent = 'vs';
+        vs.style.cssText = 'font-size:11px; color:#64748b; text-align:center;';
+        row.appendChild(vs);
+        row.appendChild(selB);
+        row.appendChild(btn);
+        container.appendChild(row);
+      });
+    }
+    function selectScheduledMatch(idx) {
+      const div = getDiv();
+      const m = div.schedule[idx];
       if (m.teamA === null || m.teamB === null || m.teamA === m.teamB) {
-        alert('Please place two different teams in Match ' + m.matchNo + ' first!');
+        alert('Please select two different teams for this match first.');
         return;
       }
-      pendingMatchIndex = mIdx;
-      const tA = loadedAuction.teams[m.teamA];
-      const tB = loadedAuction.teams[m.teamB];
-      document.getElementById('toss-match-title').textContent = `Match ${m.matchNo}: Who Bats First?`;
-      document.getElementById('toss-logo-a').src = tA.logo;
-      document.getElementById('toss-name-a').textContent = tA.name;
-      document.getElementById('toss-logo-b').src = tB.logo;
-      document.getElementById('toss-name-b').textContent = tB.name;
-      document.getElementById('toss-modal').classList.remove('hidden');
-    }
 
-    function closeTossModal() { document.getElementById('toss-modal').classList.add('hidden'); }
-
-    function launchScheduledMatch(batFirstSide) {
-      closeTossModal();
-      const m = tournamentData.schedule[pendingMatchIndex];
-      activeMatchIndex = pendingMatchIndex;
+      activeMatchIndex = idx;
       firstInningsSummary = null;
       matchResultSaved = false;
-
-      const batIdx = (batFirstSide === 'A') ? m.teamA : m.teamB;
-      const bowlIdx = (batFirstSide === 'A') ? m.teamB : m.teamA;
+      historyStack = [];
 
       const keepToken = state.lockToken;
       state = defaultState();
       state.lockToken = keepToken;
-      state.maxOvers = loadedAuction.overs || 8;
-      state.squadSize = loadedAuction.playersPerTeam || 11;
+      state.division = activeDivision;
 
       document.getElementById('end-innings-box').classList.add('hidden');
       document.getElementById('winner-box').classList.add('hidden');
-      document.getElementById('auction-teams-card').classList.remove('hidden');
-      document.getElementById('manual-team-row').classList.add('hidden');
-      document.getElementById('btn-back-hub').textContent = 'Schedule';
-      document.getElementById('btn-back-schedule-win').classList.remove('hidden');
+      document.getElementById('active-match-panel').classList.remove('hidden');
+      document.getElementById('active-match-banner').textContent = `${div.title} • Scoring Match ${m.matchNo}`;
 
-      ['striker', 'nonstriker', 'bowler'].forEach(role => {
-        document.getElementById(`in-${role}`).classList.add('hidden');
-        document.getElementById(`sel-${role}`).classList.remove('hidden');
+      const selBat = document.getElementById('sel-bat-team');
+      const selBowl = document.getElementById('sel-bowl-team');
+      selBat.innerHTML = '';
+      selBowl.innerHTML = '';
+
+      [m.teamA, m.teamB].forEach(tIdx => {
+        const t = societyData.teams[tIdx];
+        selBat.add(new Option(t.name, tIdx));
+        selBowl.add(new Option(t.name, tIdx));
       });
+      selBat.value = m.teamA;
+      selBowl.value = m.teamB;
+      document.getElementById('auc-max-overs').value = div.overs || societyData.overs || 8;
 
-      const batSel = document.getElementById('sel-bat-team');
-      const bowlSel = document.getElementById('sel-bowl-team');
-      batSel.innerHTML = '';
-      bowlSel.innerHTML = '';
-      loadedAuction.teams.forEach((t, idx) => {
-        batSel.add(new Option(t.name, idx));
-        bowlSel.add(new Option(t.name, idx));
-      });
-      batSel.value = String(batIdx);
-      bowlSel.value = String(bowlIdx);
-
-      document.getElementById('schedule-screen').classList.add('hidden');
-      document.getElementById('scorer-screen').classList.remove('hidden');
       onTeamsChanged();
-    }
-
-    function startWithoutAuction() {
-      isAuctionMode = false;
-      loadedAuction = null;
-      activeMatchIndex = null;
-      firstInningsSummary = null;
-      matchResultSaved = false;
-      state = defaultState();
-
-      document.getElementById('auction-teams-card').classList.add('hidden');
-      document.getElementById('manual-team-row').classList.remove('hidden');
-      document.getElementById('ui-team-logo').classList.add('hidden');
-      document.getElementById('btn-back-hub').textContent = 'Mode';
-      document.getElementById('btn-back-schedule-win').classList.add('hidden');
-
-      ['striker', 'nonstriker', 'bowler'].forEach(role => {
-        document.getElementById(`in-${role}`).classList.remove('hidden');
-        document.getElementById(`sel-${role}`).classList.add('hidden');
-      });
-
-      document.getElementById('mode-screen').classList.add('hidden');
-      document.getElementById('scorer-screen').classList.remove('hidden');
-      recordPlayerStats();
-      updateUI();
-    }
-
-    function backToModeScreen() {
-      document.getElementById('schedule-screen').classList.add('hidden');
-      document.getElementById('mode-screen').classList.remove('hidden');
-    }
-
-    function returnToSchedule() {
-      if (!isAuctionMode) {
-        if (!confirm('Return to mode selection screen?')) return;
-        document.getElementById('scorer-screen').classList.add('hidden');
-        document.getElementById('mode-screen').classList.remove('hidden');
-        return;
-      }
-      renderTournamentHub();
-      document.getElementById('scorer-screen').classList.add('hidden');
-      document.getElementById('schedule-screen').classList.remove('hidden');
     }
 
     function refreshBatterDropdowns() {
       if (!isAuctionMode || !loadedAuction) return;
       const batIdx = parseInt(document.getElementById('sel-bat-team').value) || 0;
-      const batTeam = loadedAuction.teams[batIdx];
-      const s1 = document.getElementById('sel-striker');
-      const s2 = document.getElementById('sel-nonstriker');
-      s1.innerHTML = '';
-      s2.innerHTML = '';
+      const batPlayers = loadedAuction.teams[batIdx].players || [];
+      const selStriker = document.getElementById('sel-striker');
+      const selNonStriker = document.getElementById('sel-nonstriker');
 
-      const available = (batTeam.players || []).filter(p => !state.battingCard[p.name]?.out);
-      available.forEach(p => {
-        s1.add(new Option(p.name, p.name));
-        s2.add(new Option(p.name, p.name));
+      const curS = state.striker.name;
+      const curNS = state.nonStriker.name;
+
+      selStriker.innerHTML = '';
+      selNonStriker.innerHTML = '';
+
+      batPlayers.forEach(p => {
+        if (!state.battingCard[p.name]?.out || p.name === curS) {
+          selStriker.add(new Option(p.name, p.name));
+        }
+        if (!state.battingCard[p.name]?.out || p.name === curNS) {
+          selNonStriker.add(new Option(p.name, p.name));
+        }
       });
-      s1.value = state.striker.name;
-      s2.value = state.nonStriker.name;
+      selNonStriker.add(new Option('Last Man', 'Last Man'));
+
+      selStriker.value = curS;
+      selNonStriker.value = curNS;
     }
 
     function onTeamsChanged() {
       if (!isAuctionMode || !loadedAuction) return;
-      const batIdx = parseInt(document.getElementById('sel-bat-team').value) || 0;
-      const bowlIdx = parseInt(document.getElementById('sel-bowl-team').value) || 0;
+      const selBat = document.getElementById('sel-bat-team');
+      const selBowl = document.getElementById('sel-bowl-team');
 
+      if (selBat.value === selBowl.value && activeMatchIndex !== null) {
+        const m = getDiv().schedule[activeMatchIndex];
+        selBowl.value = (parseInt(selBat.value) === m.teamA) ? m.teamB : m.teamA;
+      }
+
+      const batIdx = parseInt(selBat.value) || 0;
+      const bowlIdx = parseInt(selBowl.value) || 0;
       const batTeam = loadedAuction.teams[batIdx];
       const bowlTeam = loadedAuction.teams[bowlIdx];
 
       state.teamName = batTeam.name;
-      state.teamLogo = batTeam.logo || '';
       state.bowlingTeamName = bowlTeam.name;
-      state.squadSize = (batTeam.players && batTeam.players.length > 1) ? batTeam.players.length : (loadedAuction.playersPerTeam || 11);
+      state.teamLogo = batTeam.logo || '';
+      state.maxOvers = parseInt(document.getElementById('auc-max-overs').value) || 8;
+      state.squadSize = Math.max(2, (batTeam.players || []).length);
 
-      const logoEl = document.getElementById('ui-team-logo');
-      if (state.teamLogo) {
-        logoEl.src = state.teamLogo;
-        logoEl.classList.remove('hidden');
-      }
-
-      const sb = document.getElementById('sel-bowler');
-      sb.innerHTML = '';
-      (bowlTeam.players || []).forEach(p => sb.add(new Option(p.name, p.name)));
+      document.getElementById('img-bat-logo').src = batTeam.logo || '';
+      document.getElementById('lbl-bat-name').textContent = batTeam.name;
+      document.getElementById('img-bowl-logo').src = bowlTeam.logo || '';
+      document.getElementById('lbl-bowl-name').textContent = bowlTeam.name;
 
       const batPlayers = batTeam.players || [];
+      const bowlPlayers = bowlTeam.players || [];
+
       state.striker = { name: batPlayers[0]?.name || 'Batter 1', runs: 0, balls: 0, fours: 0, sixes: 0 };
-      state.nonStriker = { name: batPlayers[1]?.name || 'Batter 2', runs: 0, balls: 0, fours: 0, sixes: 0 };
-      const bName = sb.value || 'Bowler 1';
-      state.bowler = state.bowlingCard[bName] ? { ...state.bowlingCard[bName] } : { name: bName, runs: 0, wickets: 0, balls: 0 };
+      state.nonStriker = { name: batPlayers[1]?.name || 'Last Man', runs: 0, balls: 0, fours: 0, sixes: 0 };
+      state.bowler = { name: bowlPlayers[0]?.name || 'Bowler 1', runs: 0, balls: 0, wickets: 0 };
 
-      recordPlayerStats();
       refreshBatterDropdowns();
-      sync();
-    }
 
-    function onAuctionPlayerSelect() {
-      recordPlayerStats();
-      const s1Name = document.getElementById('sel-striker').value;
-      const s2Name = document.getElementById('sel-nonstriker').value;
-      state.striker = state.battingCard[s1Name] ? { ...state.battingCard[s1Name] } : { name: s1Name, runs: 0, balls: 0, fours: 0, sixes: 0 };
-      state.nonStriker = state.battingCard[s2Name] ? { ...state.battingCard[s2Name] } : { name: s2Name, runs: 0, balls: 0, fours: 0, sixes: 0 };
-      recordPlayerStats();
-      sync();
-    }
+      const selBowler = document.getElementById('sel-bowler');
+      selBowler.innerHTML = '';
+      bowlPlayers.forEach(p => selBowler.add(new Option(p.name, p.name)));
+      selBowler.value = state.bowler.name;
 
-    function onAuctionBowlerSelect() {
-      recordPlayerStats();
-      const newName = document.getElementById('sel-bowler').value;
-      state.bowler = state.bowlingCard[newName] ? { ...state.bowlingCard[newName] } : { name: newName, runs: 0, wickets: 0, balls: 0 };
       recordPlayerStats();
       sync();
     }
 
-    function promptNewBowler() {
-      recordPlayerStats();
-      if (isAuctionMode) {
-        const sb = document.getElementById('sel-bowler');
-        if (sb.options.length > 1) {
-          sb.selectedIndex = (sb.selectedIndex + 1) % sb.options.length;
-          onAuctionBowlerSelect();
-        }
-      } else {
-        const nextB = prompt('Enter new bowler name:', '');
-        if (!nextB) return;
-        state.bowler = state.bowlingCard[nextB] ? { ...state.bowlingCard[nextB] } : { name: nextB, runs: 0, wickets: 0, balls: 0 };
-        recordPlayerStats();
-        sync();
+    function onPlayersDropdownChanged() {
+      if (!isAuctionMode) return;
+      const sName = document.getElementById('sel-striker').value;
+      const nsName = document.getElementById('sel-nonstriker').value;
+      const bwName = document.getElementById('sel-bowler').value;
+
+      if (sName && sName !== state.striker.name) {
+        const prev = state.battingCard[sName];
+        state.striker = prev
+          ? { name: sName, runs: prev.runs, balls: prev.balls, fours: prev.fours || 0, sixes: prev.sixes || 0 }
+          : { name: sName, runs: 0, balls: 0, fours: 0, sixes: 0 };
       }
+      if (nsName && nsName !== state.nonStriker.name) {
+        if (nsName === 'Last Man') {
+          state.nonStriker = { name: 'Last Man', runs: 0, balls: 0, fours: 0, sixes: 0 };
+        } else {
+          const prev = state.battingCard[nsName];
+          state.nonStriker = prev
+            ? { name: nsName, runs: prev.runs, balls: prev.balls, fours: prev.fours || 0, sixes: prev.sixes || 0 }
+            : { name: nsName, runs: 0, balls: 0, fours: 0, sixes: 0 };
+        }
+      }
+      if (bwName && bwName !== state.bowler.name) {
+        const prevB = state.bowlingCard[bwName];
+        state.bowler = prevB
+          ? { name: bwName, runs: prevB.runs, balls: prevB.balls, wickets: prevB.wickets }
+          : { name: bwName, runs: 0, balls: 0, wickets: 0 };
+      }
+      recordPlayerStats();
+      sync();
     }
 
-    function toggleScorecardOverlay() {
-      recordPlayerStats();
+    function toggleScorecard() {
       state.showScorecard = !state.showScorecard;
       sync();
     }
 
-    function switchInnings(skipConfirm) {
-      if (!skipConfirm && !confirm(`End 1st Innings (${state.runs}-${state.wickets}) and start 2nd Innings chase?`)) return;
+    function startSecondInnings() {
       saveHistory();
+      recordPlayerStats();
+      const maxBalls = (state.maxOvers || 8) * 6;
+      const isAllOut1 = state.wickets >= state.squadSize;
 
-      const totalPlayers = Math.max(2, state.squadSize || 11);
-      const inn1AllOut = (state.wickets >= totalPlayers);
       firstInningsSummary = {
         teamIdx: isAuctionMode ? (parseInt(document.getElementById('sel-bat-team').value) || 0) : 0,
         teamName: state.teamName,
         runs: state.runs,
         wickets: state.wickets,
         balls: state.balls,
-        oversForNRR: inn1AllOut ? (state.maxOvers || 8) : (state.balls / 6),
+        oversForNRR: isAllOut1 ? (state.maxOvers || 8) : (state.balls / 6),
         battingCard: JSON.parse(JSON.stringify(state.battingCard)),
         bowlingCard: JSON.parse(JSON.stringify(state.bowlingCard)),
-        fieldingCard: JSON.parse(JSON.stringify(state.fieldingCard))
+        fieldingCard: JSON.parse(JSON.stringify(state.fieldingCard)),
+        overLogs: JSON.parse(JSON.stringify(state.overLogs || [])),
+        wormPoints: JSON.parse(JSON.stringify(state.wormPoints || [])),
+        fow: JSON.parse(JSON.stringify(state.fow || []))
       };
 
-      state.target = state.runs + 1;
+      const targetScore = state.runs + 1;
+      document.getElementById('end-innings-box').classList.add('hidden');
+      document.getElementById('winner-box').classList.add('hidden');
+
       state.innings = 2;
+      state.target = targetScore;
       state.runs = 0;
       state.wickets = 0;
       state.balls = 0;
-      state.winnerText = '';
       state.thisOver = [];
+      state.overLogs = [];
+      state.wormPoints = [{ over: 0, runs: 0, wickets: 0 }];
+      state.fow = [];
       state.battingCard = {};
       state.bowlingCard = {};
       state.fieldingCard = {};
       state.showScorecard = false;
-
-      document.getElementById('end-innings-box').classList.add('hidden');
-      document.getElementById('winner-box').classList.add('hidden');
+      state.winnerText = '';
 
       if (isAuctionMode) {
-        const batSel = document.getElementById('sel-bat-team');
-        const bowlSel = document.getElementById('sel-bowl-team');
-        const prevBat = batSel.value;
-        batSel.value = bowlSel.value;
-        bowlSel.value = prevBat;
+        const selBat = document.getElementById('sel-bat-team');
+        const selBowl = document.getElementById('sel-bowl-team');
+        const oldBat = selBat.value;
+        selBat.value = selBowl.value;
+        selBowl.value = oldBat;
         onTeamsChanged();
       } else {
-        const prevTeam = state.teamName;
-        state.teamName = prompt('2nd Innings Batting Team:', state.bowlingTeamName) || 'TEAM B';
-        state.bowlingTeamName = prevTeam;
-        state.striker = { name: 'Batter 1', runs: 0, balls: 0, fours: 0, sixes: 0 };
-        state.nonStriker = { name: 'Batter 2', runs: 0, balls: 0, fours: 0, sixes: 0 };
-        state.bowler = { name: 'Bowler 1', runs: 0, wickets: 0, balls: 0 };
+        const oldBatTeam = state.teamName;
+        state.teamName = state.bowlingTeamName;
+        state.bowlingTeamName = oldBatTeam;
+        document.getElementById('in-team').value = state.teamName;
         recordPlayerStats();
         sync('2ND INNINGS', '');
       }
     }
-    function selectWicketType(type) {
-      selectedWicketType = type;
-      ['Bowled', 'Caught', 'Hit Wicket', 'Run Out'].forEach(t => {
-        const btn = document.getElementById('wt-' + t);
-        if (btn) btn.classList.toggle('active', t === type);
+
+    function recalculateStandings() {
+      if (!societyData) return;
+      const div = getDiv();
+      const stats = {};
+      societyData.teams.forEach((t, idx) => {
+        stats[idx] = {
+          teamIdx: idx, name: t.name, logo: t.logo || '',
+          played: 0, won: 0, lost: 0, tied: 0, pts: 0,
+          runsFor: 0, oversFaced: 0, runsAgainst: 0, oversBowled: 0, nrr: 0
+        };
       });
 
-      const roWrap = document.getElementById('runout-who-wrap');
-      const roSel = document.getElementById('runout-who-sel');
-      if (type === 'Run Out' && state.nonStriker && state.nonStriker.name !== 'Last Man') {
-        roSel.options[0].text = `Striker (${state.striker.name})`;
-        roSel.options[1].text = `Non-Striker (${state.nonStriker.name})`;
-        roWrap.classList.remove('hidden');
-      } else {
-        roWrap.classList.add('hidden');
-      }
+      Object.values(div.completedMatches || {}).forEach(m => {
+        const t1 = stats[m.batFirstIdx];
+        const t2 = stats[m.batSecondIdx];
+        if (!t1 || !t2) return;
 
-      const caughtWrap = document.getElementById('caught-by-wrap');
-      const caughtSel = document.getElementById('caught-by-sel');
-      const caughtIn = document.getElementById('caught-by-in');
-      if (type === 'Caught') {
-        caughtWrap.classList.remove('hidden');
-        if (isAuctionMode && loadedAuction) {
-          const bowlIdx = parseInt(document.getElementById('sel-bowl-team').value) || 0;
-          const fielders = loadedAuction.teams[bowlIdx].players || [];
-          caughtSel.innerHTML = '';
-          fielders.forEach(p => caughtSel.add(new Option(p.name, p.name)));
-          caughtSel.classList.remove('hidden');
-          caughtIn.classList.add('hidden');
+        t1.played += 1;
+        t2.played += 1;
+
+        t1.runsFor += m.inn1Runs;
+        t1.oversFaced += m.inn1OversForNRR;
+        t1.runsAgainst += m.inn2Runs;
+        t1.oversBowled += m.inn2OversForNRR;
+
+        t2.runsFor += m.inn2Runs;
+        t2.oversFaced += m.inn2OversForNRR;
+        t2.runsAgainst += m.inn1Runs;
+        t2.oversBowled += m.inn1OversForNRR;
+
+        if (m.winnerIdx === m.batFirstIdx) {
+          t1.won += 1; t1.pts += 2; t2.lost += 1;
+        } else if (m.winnerIdx === m.batSecondIdx) {
+          t2.won += 1; t2.pts += 2; t1.lost += 1;
         } else {
-          caughtSel.classList.add('hidden');
-          caughtIn.classList.remove('hidden');
-          caughtIn.value = '';
+          t1.tied += 1; t2.tied += 1; t1.pts += 1; t2.pts += 1;
         }
-      } else {
-        caughtWrap.classList.add('hidden');
-      }
+      });
 
-      refreshYetToBatDropdown();
+      Object.values(stats).forEach(s => {
+        const rfRate = s.oversFaced > 0 ? (s.runsFor / s.oversFaced) : 0;
+        const raRate = s.oversBowled > 0 ? (s.runsAgainst / s.oversBowled) : 0;
+        s.nrr = Number((rfRate - raRate).toFixed(3));
+      });
+
+      div.standings = stats;
     }
-
-    function refreshYetToBatDropdown() {
-      if (!isAuctionMode || !loadedAuction) return;
-      const batIdx = parseInt(document.getElementById('sel-bat-team').value) || 0;
-      const players = loadedAuction.teams[batIdx].players || [];
-      const sel = document.getElementById('modal-next-batter-sel');
-      sel.innerHTML = '';
-
-      const yetToBat = players.filter(p =>
-        !state.battingCard[p.name]?.out &&
-        p.name !== state.striker.name &&
-        p.name !== state.nonStriker.name
-      );
-
-      if (state.nonStriker.name === 'Last Man') {
-        sel.add(new Option('All Out (Last Man Out)', 'ALL_OUT'));
-      } else if (yetToBat.length === 0) {
-        sel.add(new Option('Last Man Standing (Continue Alone)', 'LAST_MAN'));
-      } else {
-        yetToBat.forEach(p => sel.add(new Option(p.name, p.name)));
-      }
-    }
-
-    function openWicketModal() {
-      selectWicketType('Bowled');
-      const modal = document.getElementById('wicket-modal');
-      const sel = document.getElementById('modal-next-batter-sel');
-      const inp = document.getElementById('modal-next-batter-in');
-
-      if (isAuctionMode && loadedAuction) {
-        refreshYetToBatDropdown();
-        sel.classList.remove('hidden');
-        inp.classList.add('hidden');
-      } else {
-        sel.classList.add('hidden');
-        inp.classList.remove('hidden');
-        inp.value = (state.nonStriker.name === 'Last Man') ? 'ALL OUT' : '';
-      }
-      modal.classList.remove('hidden');
-    }
-
-    function closeWicketModal() { document.getElementById('wicket-modal').classList.add('hidden'); }
-
-    function confirmWicket() {
-      const nextName = isAuctionMode
-        ? document.getElementById('modal-next-batter-sel').value
-        : (document.getElementById('modal-next-batter-in').value.trim() || 'Last Man');
-
-      const wType = selectedWicketType;
-      const whoOut = (wType === 'Run Out' && state.nonStriker.name !== 'Last Man')
-        ? document.getElementById('runout-who-sel').value
-        : 'striker';
-
-      closeWicketModal();
-      saveHistory();
-
-      state.wickets += 1;
-      state.balls += 1;
-      state.bowler.balls += 1;
-      state.thisOver.push('W');
-
-      if (wType !== 'Run Out') {
-        state.bowler.wickets += 1;
-        state.striker.balls += 1;
-      }
-
-      recordPlayerStats();
-
-      let howOutLabel = wType;
-      if (wType === 'Caught') {
-        const fielder = isAuctionMode
-          ? document.getElementById('caught-by-sel').value
-          : document.getElementById('caught-by-in').value.trim();
-        if (fielder) {
-          howOutLabel = `Caught by ${fielder}`;
-          if (!state.fieldingCard[fielder]) state.fieldingCard[fielder] = { catches: 0, runOuts: 0 };
-          state.fieldingCard[fielder].catches += 1;
-        }
-      }
-
-      const outBatterName = (whoOut === 'nonStriker') ? state.nonStriker.name : state.striker.name;
-      if (state.battingCard[outBatterName]) {
-        state.battingCard[outBatterName].out = true;
-        state.battingCard[outBatterName].howOut = howOutLabel;
-      }
-
-      const isAllOutNow = (nextName === 'ALL_OUT') || (state.wickets >= state.squadSize);
-      if (!isAllOutNow) {
-        if (nextName === 'LAST_MAN' || nextName.toLowerCase() === 'last man') {
-          const survivor = (whoOut === 'nonStriker') ? state.striker : state.nonStriker;
-          state.striker = { ...survivor };
-          state.nonStriker = { name: 'Last Man', runs: 0, balls: 0, fours: 0, sixes: 0 };
-        } else if (whoOut === 'nonStriker') {
-          state.nonStriker = { name: nextName, runs: 0, balls: 0, fours: 0, sixes: 0 };
-        } else {
-          state.striker = { name: nextName, runs: 0, balls: 0, fours: 0, sixes: 0 };
-        }
-        recordPlayerStats();
-      }
-
-      if (isAuctionMode) refreshBatterDropdowns();
-
-      if (state.balls % 6 === 0 && state.nonStriker.name !== 'Last Man') {
-        [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
-      }
-      if (state.balls % 6 === 0) {
-        setTimeout(() => { state.thisOver = []; sync(); }, 2500);
-      }
-
-      const bannerLabel = isAllOutNow
-        ? 'ALL OUT!'
-        : ((wType === 'Run Out') ? 'RUN OUT!' : `WICKET (${howOutLabel.toUpperCase()})!`);
-
-      checkMatchStatus(isAllOutNow);
-      sync(state.winnerText || bannerLabel, 'wicket');
-    }
-
-    function recordPlayerStats() {
-      if (state.striker && state.striker.name && state.striker.name !== 'Last Man') {
-        state.battingCard[state.striker.name] = {
-          name: state.striker.name, runs: state.striker.runs, balls: state.striker.balls,
-          fours: state.striker.fours || 0, sixes: state.striker.sixes || 0,
-          out: state.battingCard[state.striker.name]?.out || false,
-          howOut: state.battingCard[state.striker.name]?.howOut || ''
-        };
-      }
-      if (state.nonStriker && state.nonStriker.name && state.nonStriker.name !== 'Last Man') {
-        state.battingCard[state.nonStriker.name] = {
-          name: state.nonStriker.name, runs: state.nonStriker.runs, balls: state.nonStriker.balls,
-          fours: state.nonStriker.fours || 0, sixes: state.nonStriker.sixes || 0,
-          out: state.battingCard[state.nonStriker.name]?.out || false,
-          howOut: state.battingCard[state.nonStriker.name]?.howOut || ''
-        };
-      }
-      if (state.bowler && state.bowler.name) {
-        state.bowlingCard[state.bowler.name] = {
-          name: state.bowler.name, runs: state.bowler.runs, wickets: state.bowler.wickets, balls: state.bowler.balls
-        };
-      }
-    }
-    async function syncPermanentPlayerCareerStats(matchRecord) {
-      const matchPlayers = new Set();
-      if (isAuctionMode && loadedAuction) {
-        const t1 = loadedAuction.teams[matchRecord.batFirstIdx]?.players || [];
-        const t2 = loadedAuction.teams[matchRecord.batSecondIdx]?.players || [];
-        [...t1, ...t2].forEach(p => { if (p.name) matchPlayers.add(p.name.trim()); });
-      }
-      Object.keys(matchRecord.inn1Batting || {}).forEach(n => matchPlayers.add(n));
-      Object.keys(matchRecord.inn2Batting || {}).forEach(n => matchPlayers.add(n));
-      Object.keys(matchRecord.inn1Bowling || {}).forEach(n => matchPlayers.add(n));
-      Object.keys(matchRecord.inn2Bowling || {}).forEach(n => matchPlayers.add(n));
-
-      for (const rawName of matchPlayers) {
-        const key = normalizePlayerKey(rawName);
-        if (!key || key === 'last_man' || key === 'batter_1' || key === 'batter_2' || key === 'bowler_1') continue;
-
-        try {
-          const res = await fetch(`${DB_URL}/players/${key}.json`);
-          const existing = (await res.json()) || {};
-
-          const profile = {
-            name: existing.name || rawName,
-            registered: existing.registered === true,
-            pin: existing.pin || '',
-            matches: (existing.matches || 0) + 1,
-            innings: existing.innings || 0,
-            notOuts: existing.notOuts || 0,
-            runs: existing.runs || 0,
-            balls: existing.balls || 0,
-            highScore: existing.highScore || 0,
-            highScoreNotOut: existing.highScoreNotOut || false,
-            fifties: existing.fifties || 0,
-            hundreds: existing.hundreds || 0,
-            fours: existing.fours || 0,
-            sixes: existing.sixes || 0,
-            bowlInnings: existing.bowlInnings || 0,
-            bowlBalls: existing.bowlBalls || 0,
-            bowlRuns: existing.bowlRuns || 0,
-            wickets: existing.wickets || 0,
-            bestWickets: existing.bestWickets || 0,
-            bestRuns: existing.bestRuns ?? 999,
-            threeWickets: existing.threeWickets || 0,
-            catches: existing.catches || 0,
-            runOuts: existing.runOuts || 0,
-            statUpdateToken: 'MATCH_SYNC_2026'
-          };
-
-          [matchRecord.inn1Batting?.[rawName], matchRecord.inn2Batting?.[rawName]].forEach(b => {
-            if (!b) return;
-            profile.innings += 1;
-            if (!b.out) profile.notOuts += 1;
-            profile.runs += (b.runs || 0);
-            profile.balls += (b.balls || 0);
-            profile.fours += (b.fours || 0);
-            profile.sixes += (b.sixes || 0);
-            if ((b.runs || 0) >= 100) profile.hundreds += 1;
-            else if ((b.runs || 0) >= 50) profile.fifties += 1;
-            if ((b.runs || 0) > profile.highScore || ((b.runs || 0) === profile.highScore && !b.out)) {
-              profile.highScore = b.runs || 0;
-              profile.highScoreNotOut = !b.out;
-            }
-          });
-
-          [matchRecord.inn1Bowling?.[rawName], matchRecord.inn2Bowling?.[rawName]].forEach(bw => {
-            if (!bw || !(bw.balls > 0 || bw.runs > 0 || bw.wickets > 0)) return;
-            profile.bowlInnings += 1;
-            profile.bowlBalls += (bw.balls || 0);
-            profile.bowlRuns += (bw.runs || 0);
-            profile.wickets += (bw.wickets || 0);
-            if ((bw.wickets || 0) >= 3) profile.threeWickets += 1;
-            if ((bw.wickets || 0) > profile.bestWickets || ((bw.wickets || 0) === profile.bestWickets && (bw.runs || 0) < profile.bestRuns)) {
-              profile.bestWickets = bw.wickets || 0;
-              profile.bestRuns = bw.runs || 0;
-            }
-          });
-
-          [matchRecord.inn1Fielding?.[rawName], matchRecord.inn2Fielding?.[rawName]].forEach(fld => {
-            if (!fld) return;
-            profile.catches += (fld.catches || 0);
-            profile.runOuts += (fld.runOuts || 0);
-          });
-
-          await fetch(`${DB_URL}/players/${key}.json`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(profile)
-          });
-        } catch (err) {}
-      }
-    }
-
-    async function saveCompletedMatchToTournament(winnerIdx, isAllOutInn2) {
-      if (matchResultSaved) return;
-      matchResultSaved = true;
-
-      const batSecondIdx = isAuctionMode ? (parseInt(document.getElementById('sel-bat-team').value) || 0) : 1;
-      const batFirstIdx = firstInningsSummary ? firstInningsSummary.teamIdx : (isAuctionMode ? (parseInt(document.getElementById('sel-bowl-team').value) || 0) : 0);
-
-      const matchRecord = {
-        matchNo: (isAuctionMode && activeMatchIndex !== null) ? tournamentData.schedule[activeMatchIndex].matchNo : 1,
-        batFirstIdx,
-        batSecondIdx,
-        winnerIdx,
-        resultText: state.winnerText,
-        inn1Runs: firstInningsSummary ? firstInningsSummary.runs : (state.target - 1),
-        inn1Wickets: firstInningsSummary ? firstInningsSummary.wickets : 0,
-        inn1Balls: firstInningsSummary ? firstInningsSummary.balls : ((state.maxOvers || 8) * 6),
-        inn1OversForNRR: firstInningsSummary ? firstInningsSummary.oversForNRR : (state.maxOvers || 8),
-        inn1Batting: firstInningsSummary ? firstInningsSummary.battingCard : {},
-        inn1Bowling: firstInningsSummary ? firstInningsSummary.bowlingCard : {},
-        inn1Fielding: firstInningsSummary ? firstInningsSummary.fieldingCard : {},
-        inn2Runs: state.runs,
-        inn2Wickets: state.wickets,
-        inn2Balls: state.balls,
-        inn2OversForNRR: isAllOutInn2 ? (state.maxOvers || 8) : (state.balls / 6),
-        inn2Batting: JSON.parse(JSON.stringify(state.battingCard)),
-        inn2Bowling: JSON.parse(JSON.stringify(state.bowlingCard)),
-        inn2Fielding: JSON.parse(JSON.stringify(state.fieldingCard)),
-        finishedAt: Date.now()
-      };
-
-      if (isAuctionMode && activeMatchIndex !== null) {
-        tournamentData.completedMatches[`match_${matchRecord.matchNo}`] = matchRecord;
-        recalculateStandings();
-        await fetch(`${DB_URL}/tournaments/${loadedAuction.syncCode}.json`, {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            completedMatches: tournamentData.completedMatches,
-            standings: tournamentData.standings,
-            updatedAt: Date.now()
-          })
-        }).catch(() => {});
-      }
-      await syncPermanentPlayerCareerStats(matchRecord);
-    }
-
-    function checkMatchStatus(isAllOutFromModal = false) {
-      const maxBalls = (state.maxOvers || 8) * 6;
-      const totalPlayers = Math.max(2, state.squadSize || 11);
-      const isAllOut = isAllOutFromModal || (state.wickets >= totalPlayers);
-
-      if (state.innings === 2 && Number(state.target) > 0) {
-        const targetNum = Number(state.target);
-        const firstInningsScore = targetNum - 1;
-        const batSecondIdx = isAuctionMode ? (parseInt(document.getElementById('sel-bat-team').value) || 0) : 1;
-        const batFirstIdx = firstInningsSummary ? firstInningsSummary.teamIdx : (isAuctionMode ? (parseInt(document.getElementById('sel-bowl-team').value) || 0) : 0);
-
-        if (state.runs >= targetNum) {
-          const wicketsRemaining = Math.max(1, totalPlayers - state.wickets);
-          state.winnerText = `${state.teamName} WON BY ${wicketsRemaining} WICKET${wicketsRemaining > 1 ? 'S' : ''}!`;
-          state.showScorecard = true;
-          document.getElementById('winner-title').textContent = `🏆 ${state.winnerText}`;
-          document.getElementById('winner-box').classList.remove('hidden');
-          saveCompletedMatchToTournament(batSecondIdx, false);
-          return;
-        }
-
-        if (state.balls >= maxBalls || isAllOut) {
-          let winIdx = null;
-          if (state.runs === firstInningsScore) {
-            state.winnerText = 'MATCH TIED!';
-          } else {
-            const runsShort = firstInningsScore - state.runs;
-            state.winnerText = `${state.bowlingTeamName} WON BY ${runsShort} RUN${runsShort > 1 ? 'S' : ''}!`;
-            winIdx = batFirstIdx;
-          }
-          state.showScorecard = true;
-          document.getElementById('winner-title').textContent = `🏆 ${state.winnerText}`;
-          document.getElementById('winner-box').classList.remove('hidden');
-          saveCompletedMatchToTournament(winIdx, isAllOut);
-          return;
-        }
-      }
-
-      if (state.innings === 1 && (state.balls >= maxBalls || isAllOut)) {
-        recordPlayerStats();
-        state.showScorecard = true;
-        document.getElementById('end-innings-title').textContent = `1st Innings Over! (${state.runs}-${state.wickets})`;
-        document.getElementById('btn-start-2nd').classList.remove('hidden');
-        document.getElementById('end-innings-box').classList.remove('hidden');
-      }
-    }
-    function sanitizePassword(el) {
-      el.value = el.value.replace(/[^a-zA-Z0-9]/g, '');
-      isConnected = false;
-      const badge = document.getElementById('conn-badge');
-      const btn = document.getElementById('connect-btn');
-      badge.textContent = 'Stream Locked';
-      badge.classList.remove('online');
-      btn.textContent = 'Connect';
-      btn.classList.remove('connected');
-    }
-
-    function getPassword() { return document.getElementById('pass-input').value.trim(); }
-
-    async function connectOverlay() {
-      const pass = getPassword();
-      const badge = document.getElementById('conn-badge');
-      const btn = document.getElementById('connect-btn');
-
-      if (pass.length < 6) {
-        alert('Password must be at least 6 alphanumeric characters.');
-        return;
-      }
-
-      badge.textContent = 'Verifying...';
-      try {
-        const checkRes = await fetch(`${DB_URL}/matches/${pass}/lockToken.json`);
-        const existingToken = await checkRes.json();
-
-        if (existingToken && existingToken !== state.lockToken) {
-          badge.textContent = 'Locked by Another Phone!';
-          alert('This stream password is already locked by another active controller.');
-          return;
-        }
-
-        isConnected = true;
-        badge.textContent = 'Connected';
-        badge.classList.add('online');
-        btn.textContent = 'Connected';
-        btn.classList.add('connected');
-        await sync();
-      } catch (err) {
-        badge.textContent = 'DB Error - Check URL';
-      }
-    }
-
-    function saveHistory() {
-      historyStack.push(JSON.stringify(state));
-      if (historyStack.length > 30) historyStack.shift();
-    }
-
-    async function sync(bannerText = '', bannerType = '') {
-      recordPlayerStats();
-      state.bannerText = bannerText;
-      state.bannerType = bannerType;
-      if (bannerText) state.bannerId = Date.now();
-
-      updateUI();
-      if (navigator.vibrate) navigator.vibrate(35);
-
-      if (isAuctionMode && loadedAuction?.syncCode) {
-        const livePayload = {
-          ...state,
-          matchNo: (activeMatchIndex !== null) ? tournamentData.schedule[activeMatchIndex].matchNo : 1
-        };
-        fetch(`${DB_URL}/tournaments/${loadedAuction.syncCode}/liveMatch.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(livePayload)
-        }).catch(() => {});
-      }
-
-      if (!isConnected) return;
-
-      const pass = getPassword();
-      const badge = document.getElementById('conn-badge');
-
-      try {
-        const res = await fetch(`${DB_URL}/matches/${pass}.json`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(state)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        badge.textContent = 'Connected';
-        badge.classList.add('online');
-      } catch (err) {
-        badge.textContent = 'Sync Error';
-        badge.classList.remove('online');
-      }
-    }
-
-    function updateUI() {
-      const ov = `${Math.floor(state.balls / 6)}.${state.balls % 6}`;
-      document.getElementById('ui-score').textContent = `${state.runs}-${state.wickets} (${ov}/${state.maxOvers})`;
-
-      const targetBanner = document.getElementById('ui-target-banner');
-      if (state.innings === 2 && Number(state.target) > 0 && !state.winnerText) {
-        const remRuns = Math.max(0, Number(state.target) - state.runs);
-        const remBalls = Math.max(0, (state.maxOvers * 6) - state.balls);
-        targetBanner.textContent = `Target: ${state.target} • Need ${remRuns} runs in ${remBalls} balls`;
-        targetBanner.classList.remove('hidden');
-      } else {
-        targetBanner.classList.add('hidden');
-      }
-
-      if (isAuctionMode) {
-        refreshBatterDropdowns();
-        document.getElementById('sel-bowler').value = state.bowler.name;
-      } else {
-        document.getElementById('in-team').value = state.teamName;
-        document.getElementById('in-max-overs').value = state.maxOvers;
-        document.getElementById('in-striker').value = state.striker.name;
-        document.getElementById('in-nonstriker').value = state.nonStriker.name;
-        document.getElementById('in-bowler').value = state.bowler.name;
-      }
-    }
-
-    function addBall(runs, isLegal) {
-      saveHistory();
-      state.runs += runs;
-      state.striker.runs += runs;
-      state.bowler.runs += runs;
-      if (runs === 4) state.striker.fours = (state.striker.fours || 0) + 1;
-      if (runs === 6) state.striker.sixes = (state.striker.sixes || 0) + 1;
-
-      if (isLegal) {
-        state.balls += 1;
-        state.striker.balls += 1;
-        state.bowler.balls += 1;
-        state.thisOver.push(runs === 0 ? '•' : String(runs));
-      }
-
-      recordPlayerStats();
-
-      if (runs % 2 === 1 && state.nonStriker.name !== 'Last Man') {
-        [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
-      }
-
-      if (isLegal && state.balls % 6 === 0 && state.nonStriker.name !== 'Last Man') {
-        [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
-      }
-      if (isLegal && state.balls % 6 === 0) {
-        setTimeout(() => { state.thisOver = []; sync(); }, 2500);
-      }
-
-      let bText = '', bType = '';
-      if (runs === 4) { bText = 'FOUR!'; bType = 'four'; }
-      if (runs === 6) { bText = 'SIX!'; bType = 'six'; }
-
-      checkMatchStatus(false);
-      sync(state.winnerText || bText, bType);
-    }
-
-    function addExtra(type) {
-      saveHistory();
-      state.runs += 1;
-      state.bowler.runs += 1;
-      state.thisOver.push(type);
-      checkMatchStatus(false);
-      sync(state.winnerText || (type === 'WD' ? 'WIDE' : 'NO BALL'), '');
-    }
-
-    function swapStrike() {
-      if (state.nonStriker.name === 'Last Man') return;
-      saveHistory();
-      [state.striker, state.nonStriker] = [state.nonStriker, state.striker];
-      sync();
-    }
-
-    function updateManualNames() {
-      if (isAuctionMode) return;
-      state.teamName = document.getElementById('in-team').value;
-      state.maxOvers = parseInt(document.getElementById('in-max-overs').value) || 8;
-      state.striker.name = document.getElementById('in-striker').value;
-      state.nonStriker.name = document.getElementById('in-nonstriker').value;
-      state.bowler.name = document.getElementById('in-bowler').value;
-      recordPlayerStats();
-      sync();
-    }
-
-    function undoLast() {
-      if (historyStack.length === 0) return;
-      state = JSON.parse(historyStack.pop());
-      document.getElementById('end-innings-box').classList.add('hidden');
-      document.getElementById('winner-box').classList.add('hidden');
-      sync();
-    }
-
-    async function resetMatch() {
-      if (!confirm('Reset the match score (keeps your teams and max overs)?')) return;
-      saveHistory();
-      if (isConnected && getPassword()) {
-        await fetch(`${DB_URL}/matches/${getPassword()}.json`, { method: 'DELETE' }).catch(() => {});
-      }
-      if (isAuctionMode && loadedAuction?.syncCode) {
-        await fetch(`${DB_URL}/tournaments/${loadedAuction.syncCode}/liveMatch.json`, { method: 'DELETE' }).catch(() => {});
-      }
-      document.getElementById('end-innings-box').classList.add('hidden');
-      document.getElementById('winner-box').classList.add('hidden');
-      matchResultSaved = false;
-      const keepToken = generateToken();
-      const keptOvers = state.maxOvers;
-      const keptSquad = state.squadSize;
-      const keptTeam = state.teamName;
-      const keptBowlTeam = state.bowlingTeamName;
-      const keptLogo = state.teamLogo;
-
-      state = defaultState();
-      state.lockToken = keepToken;
-      state.maxOvers = keptOvers;
-      state.squadSize = keptSquad;
-      state.teamName = keptTeam;
-      state.bowlingTeamName = keptBowlTeam;
-      state.teamLogo = keptLogo;
-
-      if (isAuctionMode) onTeamsChanged();
-      else { recordPlayerStats(); sync(); }
-    }
-
-    if ('wakeLock' in navigator) {
-      navigator.wakeLock.request('screen').catch(() => {});
-    }
-  </script>
-</body>
-</html>
