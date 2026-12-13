@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Society Cricket Hub — STUMPS Edition</title>
+  <title>Society Cricket Hub — STUMPS Match Centre</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body { background: #0b1120; color: #f8fafc; padding: 14px; max-width: 780px; margin: 0 auto; }
@@ -12,25 +12,25 @@
     .row { display: flex; gap: 8px; align-items: center; }
 
     input, textarea { width: 100%; background: #0f172a; border: 1px solid #475569; color: #fff; padding: 10px 12px; border-radius: 10px; font-size: 14px; }
-    button { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; font-size: 13px; cursor: pointer; color: #fff; background: #2563eb; }
+    button { border: none; border-radius: 10px; padding: 10px 14px; font-weight: 800; font-size: 13px; cursor: pointer; color: #fff; background: #0d9488; }
     button:active { transform: scale(0.97); }
     .btn-dark { background: #0f172a; border: 1px solid #475569; }
     .btn-green { background: #16a34a; }
 
     /* Top Header & Auth Bar */
-    .top-bar { background: linear-gradient(135deg, #1d4ed8, #0f172a); border: 1px solid #3b82f6; border-radius: 14px; padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
-    .auth-pill { background: #0f172a; border: 1px solid #3b82f6; padding: 7px 12px; border-radius: 99px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .top-bar { background: linear-gradient(135deg, #0f766e, #0f172a); border: 1px solid #14b8a6; border-radius: 14px; padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .auth-pill { background: #0f172a; border: 1px solid #14b8a6; padding: 7px 12px; border-radius: 99px; font-size: 12px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; color: #f8fafc; }
 
     /* Division Selector Cards (Men / Women / Kids) */
     .div-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-top: 8px; }
     .div-card { background: #0f172a; border: 1px solid #334155; border-radius: 14px; overflow: hidden; cursor: pointer; transition: transform 0.12s, border-color 0.12s; }
-    .div-card:hover { border-color: #3b82f6; transform: translateY(-2px); }
-    .div-card-banner { width: 100%; height: 92px; object-fit: cover; background: linear-gradient(135deg, #1e3a8a, #0f172a); display: block; }
+    .div-card:hover { border-color: #14b8a6; transform: translateY(-2px); }
+    .div-card-banner { width: 100%; height: 92px; object-fit: cover; background: linear-gradient(135deg, #0f766e, #0f172a); display: block; }
     .div-card-body { padding: 12px; }
 
     /* Wide Tournament Banner */
     .tourney-hero { background: #0f172a; border: 1px solid #334155; border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
-    .tourney-wide-banner { width: 100%; height: 150px; object-fit: cover; background: linear-gradient(135deg, #1d4ed8, #0f172a); display: block; }
+    .tourney-wide-banner { width: 100%; height: 150px; object-fit: cover; background: linear-gradient(135deg, #0f766e, #0f172a); display: block; }
     .tourney-hero-info { padding: 12px 14px; }
 
     /* Champions Card (Winner & Runner-Up) */
@@ -38,60 +38,112 @@
     .champ-box { background: #1e293b; border: 1px solid #475569; border-radius: 10px; padding: 10px; display: flex; align-items: center; gap: 8px; }
     .champ-box.winner { border-color: #facc15; background: rgba(250, 204, 21, 0.08); }
 
-    /* Navigation Tabs */
+    /* Division Navigation Tabs */
     .tabs-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 12px; background: #1e293b; padding: 5px; border-radius: 12px; border: 1px solid #334155; }
     .tab-btn { background: transparent; color: #94a3b8; padding: 9px 4px; font-size: 11px; border-radius: 8px; }
-    .tab-btn.active { background: #2563eb; color: #fff; }
+    .tab-btn.active { background: #0d9488; color: #fff; }
 
-    /* Tables & Player Tags */
+    /* Tables & Player Links */
     .team-logo { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: #334155; flex-shrink: 0; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th { text-align: left; color: #94a3b8; font-size: 10px; text-transform: uppercase; padding: 7px 4px; border-bottom: 1px solid #334155; }
     td { padding: 8px 4px; border-bottom: 1px solid rgba(51, 65, 85, 0.5); font-weight: 700; vertical-align: middle; }
     .num { text-align: right; }
     .player-link { color: #f8fafc; cursor: pointer; text-decoration: none; display: inline-block; }
-    .player-link:hover { color: #38bdf8; }
+    .player-link:hover { color: #2dd4bf; }
     .unreg-tag { display: block; font-size: 10px; font-weight: 600; color: #94a3b8; margin-top: 1px; }
 
-    /* 2-Per-Row Grids (Teams & 16 Tournament Achievements) */
+    /* 2-Per-Row Grids */
     .grid-2-tight { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .stat-tile { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 10px; }
     .stat-tile-lbl { font-size: 10px; text-transform: uppercase; color: #94a3b8; font-weight: 800; letter-spacing: 0.4px; }
     .stat-tile-val { font-size: 18px; font-weight: 900; color: #facc15; margin: 3px 0; }
     .stat-tile-sub { font-size: 11px; color: #cbd5e1; font-weight: 700; }
-    .stat-tile-team { font-size: 10px; color: #38bdf8; font-weight: 700; }
+    .stat-tile-team { font-size: 10px; color: #2dd4bf; font-weight: 700; }
 
     /* Compact 2-Per-Row Team Squad Cards */
     .team-compact-card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 10px; }
     .team-compact-head { display: flex; align-items: center; gap: 7px; border-bottom: 1px solid #1e293b; padding-bottom: 7px; margin-bottom: 7px; }
     .team-compact-list { list-style: none; font-size: 11px; line-height: 1.55; color: #e2e8f0; }
 
-    /* Match Cards & Live Pulse */
+    /* Match Cards */
     .match-card { background: #0f172a; border: 1px solid #334155; border-radius: 12px; padding: 12px; margin-bottom: 10px; cursor: pointer; }
-    .match-card.live { border: 2px solid #22c55e; box-shadow: 0 6px 18px rgba(34, 197, 94, 0.16); }
-    .match-card.completed { border-color: #3b82f6; }
-    .live-badge { display: inline-flex; align-items: center; gap: 5px; background: #14532d; color: #4ade80; font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 99px; }
-    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; animation: pulse 1.2s infinite; }
+    .match-card.live { border: 2px solid #10b981; box-shadow: 0 6px 18px rgba(16, 185, 129, 0.18); }
+    .match-card.completed { border-color: #0d9488; }
+    .live-badge { display: inline-flex; align-items: center; gap: 5px; background: #064e3b; color: #34d399; font-size: 10px; font-weight: 900; padding: 2px 8px; border-radius: 99px; }
+    .pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; animation: pulse 1.2s infinite; }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
     .match-teams { display: flex; justify-content: space-between; align-items: center; margin: 8px 0; gap: 8px; }
     .team-side { display: flex; align-items: center; gap: 7px; font-weight: 800; font-size: 13px; }
 
-    /* Over Balls & Modals */
-    .over-balls { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
-    .b-pill { width: 23px; height: 23px; border-radius: 50%; background: #334155; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
-    .b-pill.four { background: #0284c7; }
-    .b-pill.six { background: #7c3aed; }
-    .b-pill.out { background: #dc2626; }
+    /* ============================================================ */
+    /* STUMPS FULL-SCREEN LIGHT-MODE MATCH CENTRE (EXACT REPLICA)   */
+    /* ============================================================ */
+    .stumps-screen { position: fixed; inset: 0; background: #ffffff; color: #111827; z-index: 60; overflow-y: auto; }
+    .stumps-container { max-width: 560px; margin: 0 auto; min-height: 100vh; background: #ffffff; padding-bottom: 30px; }
+    .stumps-topbar { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #ffffff; position: sticky; top: 0; z-index: 10; }
+    .stumps-back-btn { background: transparent; color: #111827; font-size: 22px; padding: 2px 6px; font-weight: 400; }
+    .stumps-topbar-title { font-size: 17px; font-weight: 700; color: #111827; }
 
+    .stumps-tabs { display: flex; border-bottom: 1px solid #e5e7eb; background: #ffffff; position: sticky; top: 52px; z-index: 9; overflow-x: auto; }
+    .stumps-tab { flex: 1; background: transparent; color: #6b7280; font-size: 12px; font-weight: 600; padding: 11px 6px; border-radius: 0; border-bottom: 2.5px solid transparent; white-space: nowrap; }
+    .stumps-tab.active { color: #0f766e; border-bottom-color: #0f766e; font-weight: 700; }
+
+    /* Live Hero Score (Screenshot 1) */
+    .stumps-live-hero { text-align: center; padding: 16px 14px 10px 14px; }
+    .stumps-team-title { font-size: 14px; font-weight: 700; color: #1f2937; text-transform: uppercase; letter-spacing: 0.4px; }
+    .stumps-inn-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
+    .stumps-big-score { font-size: 40px; font-weight: 800; color: #0d9488; margin: 6px 0; letter-spacing: -1px; }
+    .stumps-meta-line { font-size: 11.5px; color: #374151; font-weight: 600; line-height: 1.7; }
+
+    /* STUMPS Tables (Light Mode) */
+    .stumps-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
+    .stumps-table th { color: #0d9488; font-size: 12px; font-weight: 700; text-transform: none; padding: 8px 12px; border-bottom: 1px solid #f3f4f6; }
+    .stumps-table td { color: #111827; font-weight: 600; padding: 9px 12px; border-bottom: 1px solid #f3f4f6; }
+    .stumps-table td.num, .stumps-table th.num { text-align: right; }
+    .stumps-dismissal { display: block; font-size: 11px; color: #6b7280; font-style: italic; font-weight: 400; margin-top: 2px; }
+
+    /* Teal Section Divider ("Recent Overs") */
+    .stumps-teal-bar { background: #0d9488; color: #ffffff; text-align: center; font-size: 12px; font-weight: 700; padding: 5px 10px; margin: 12px 0; }
+
+    /* Gray Over Summary Card (Screenshots 1 & 5) */
+    .stumps-over-card { background: #f3f4f6; border: 1px solid #e5e7eb; border-radius: 14px; padding: 12px 14px; margin: 0 12px 12px 12px; }
+    .stumps-ball-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .stumps-ball { width: 26px; height: 26px; border-radius: 50%; background: #9ca3af; color: #ffffff; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .stumps-ball.four { background: #0284c7; }
+    .stumps-ball.six { background: #7c3aed; }
+    .stumps-ball.out { background: #ef4444; }
+    .stumps-ball.outline { background: #ffffff; color: #0d9488; border: 1.5px solid #0d9488; }
+    .stumps-over-mid { display: flex; justify-content: space-between; font-size: 11.5px; color: #1f2937; font-weight: 600; line-height: 1.6; border-bottom: 1px solid #e5e7eb; padding-bottom: 8px; margin-bottom: 8px; }
+    .stumps-over-foot { display: flex; justify-content: space-between; font-size: 11.5px; color: #0d9488; font-weight: 700; }
+
+    /* Pill Switcher (Scorecard & Balls Tabs - Screenshots 2 & 5) */
+    .stumps-pill-switch { display: flex; border: 1px solid #d1d5db; border-radius: 99px; overflow: hidden; margin: 12px 14px; background: #ffffff; }
+    .stumps-pill-opt { flex: 1; padding: 9px 10px; font-size: 11.5px; font-weight: 700; text-align: center; background: #ffffff; color: #1f2937; border-radius: 99px; }
+    .stumps-pill-opt.active { background: #0d9488; color: #ffffff; }
+
+    /* Completed Match Summary (Screenshot 6) */
+    .stumps-sum-block { padding: 14px 16px; border-bottom: 1px solid #e5e7eb; }
+    .stumps-sum-head { display: flex; justify-content: space-between; align-items: center; color: #0d9488; font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+    .stumps-sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 12px; color: #1f2937; }
+    .stumps-sum-row { display: flex; justify-content: space-between; padding: 3px 0; font-weight: 600; }
+
+    /* Super Stars Cricket Pitch View (Screenshot 4) */
+    .stumps-pitch-wrap { background: radial-gradient(circle at center, #3f8f29 0%, #2d6a1e 75%, #1e4b12 100%); min-height: 500px; padding: 12px; position: relative; overflow: hidden; }
+    .stumps-pitch-oval { border: 2px solid rgba(255,255,255,0.45); border-radius: 140px; padding: 18px 8px; position: relative; min-height: 460px; display: flex; flex-direction: column; justify-content: space-between; }
+    .stumps-pitch-strip { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 42px; height: 110px; background: rgba(217, 196, 148, 0.55); border-radius: 4px; pointer-events: none; }
+    .stumps-field-row { display: flex; justify-content: space-around; align-items: center; z-index: 2; margin: 6px 0; flex-wrap: wrap; gap: 6px; }
+    .stumps-jersey-card { text-align: center; width: 92px; position: relative; }
+    .stumps-pts-badge { position: absolute; top: -4px; left: 4px; background: #16a34a; color: #ffffff; font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 99px; box-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+    .stumps-name-tag { background: rgba(20, 83, 45, 0.9); color: #ffffff; font-size: 10px; font-weight: 700; padding: 3px 6px; border-radius: 4px; margin-top: -4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Dark Modal Backdrops for Player Card & Auth */
     .stat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
     .stat-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 9px 6px; text-align: center; }
     .stat-val { font-size: 16px; font-weight: 900; color: #facc15; }
     .stat-lbl { font-size: 10px; color: #94a3b8; text-transform: uppercase; margin-top: 2px; font-weight: 700; }
-
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 10px; }
-    .modal-box { background: #1e293b; border: 2px solid #3b82f6; border-radius: 16px; padding: 16px; max-width: 620px; width: 100%; max-height: 90vh; overflow-y: auto; }
-    .inn-badge { background: #0f172a; color: #facc15; padding: 6px 10px; border-radius: 8px; font-size: 13px; font-weight: 900; margin: 10px 0 6px 0; display: flex; justify-content: space-between; }
-    .how-out { display: block; font-size: 11px; font-weight: 500; color: #94a3b8; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); display: flex; align-items: center; justify-content: center; z-index: 70; padding: 10px; }
+    .modal-box { background: #1e293b; border: 2px solid #0d9488; border-radius: 16px; padding: 16px; max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto; }
     label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase; font-weight: 700; }
   </style>
 </head>
@@ -100,7 +152,7 @@
   <!-- TOP HEADER & PLAYER SIGN-IN -->
   <div class="top-bar">
     <div>
-      <div style="font-size:11px; text-transform:uppercase; color:#93c5fd; font-weight:800;">Society Cricket Network</div>
+      <div style="font-size:11px; text-transform:uppercase; color:#99f6e4; font-weight:800;">Society Cricket Network</div>
       <h1 style="font-size:20px; margin-top:2px;">🏏 STUMPS Hub</h1>
     </div>
     <div id="auth-area">
@@ -120,7 +172,7 @@
   </div>
 
   <!-- ========================================================= -->
-  <!-- VIEW A: SOCIETY HOME (3 DIVISIONS + GLOBAL CAREER STATS)  -->
+  <!-- VIEW A: SOCIETY HOME (3 DIVISIONS + QUICK TOOLS)          -->
   <!-- ========================================================= -->
   <div id="view-society-home">
     <div id="divisions-section" class="card hidden">
@@ -129,27 +181,17 @@
       <div class="div-grid" id="divisions-grid"></div>
     </div>
 
-    <!-- GLOBAL CAREER LEADERBOARDS -->
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h2 style="font-size:16px; color:#fb923c;">🏏 Career Batting Leaderboard</h2>
-        <div class="row" style="gap:5px;">
-          <button class="btn-dark" style="padding:5px 9px; font-size:11px;" onclick="openMyProfileModal()">My Card</button>
-          <button class="btn-dark" style="padding:5px 9px; font-size:11px;" onclick="openCsvModal()">Import CSV</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <div>
+          <h3 style="font-size:14px; color:#2dd4bf;">👤 Player Profile &amp; Registry</h3>
+          <p style="font-size:11px; color:#94a3b8; margin-top:2px;">Sign in to view your personal STUMPS player card or tap any player in a team squad.</p>
+        </div>
+        <div class="row" style="gap:6px;">
+          <button class="btn-dark" style="padding:7px 11px; font-size:11px;" onclick="openMyProfileModal()">My Player Card</button>
+          <button class="btn-dark" style="padding:7px 11px; font-size:11px;" onclick="openCsvModal()">Admin / CSV</button>
         </div>
       </div>
-      <table>
-        <thead><tr><th>Player</th><th class="num">M</th><th class="num">Inn</th><th class="num">Runs</th><th class="num">HS</th><th class="num">Avg</th><th class="num">SR</th></tr></thead>
-        <tbody id="career-bat-body"></tbody>
-      </table>
-    </div>
-
-    <div class="card">
-      <h2 style="font-size:16px; margin-bottom:8px; color:#c084fc;">⚾ Career Bowling Leaderboard</h2>
-      <table>
-        <thead><tr><th>Player</th><th class="num">Inn</th><th class="num">Ov</th><th class="num">Runs</th><th class="num">Wkts</th><th class="num">Econ</th><th class="num">BBI</th></tr></thead>
-        <tbody id="career-bowl-body"></tbody>
-      </table>
     </div>
   </div>
 
@@ -167,7 +209,7 @@
       <div class="tourney-hero-info">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
           <h2 id="div-hero-title" style="font-size:20px; color:#facc15;">Tournament Name</h2>
-          <span id="div-hero-badge" style="font-size:11px; font-weight:800; background:#1e293b; border:1px solid #3b82f6; color:#93c5fd; padding:3px 9px; border-radius:99px;">ONGOING</span>
+          <span id="div-hero-badge" style="font-size:11px; font-weight:800; background:#1e293b; border:1px solid #14b8a6; color:#5eead4; padding:3px 9px; border-radius:99px;">ONGOING</span>
         </div>
         <div id="div-hero-date" style="font-size:12px; color:#94a3b8; font-weight:700; margin-top:4px;">📅 Date: Dec 2026</div>
 
@@ -185,36 +227,36 @@
       <button class="tab-btn" id="dtab-stats" onclick="switchDivTab('stats')">Statistics</button>
     </div>
 
-    <!-- DIVISION TAB 1: HOME (TOP PLAYERS, BOUNDARIES, LIVE & COMPLETED MATCHES) -->
+    <!-- DIVISION TAB 1: HOME -->
     <div id="dpanel-home">
       <div class="card">
         <h3 style="font-size:14px; color:#facc15; margin-bottom:8px;">⭐ Tournament Top Players</h3>
         <div class="grid-2-tight" id="div-top-players"></div>
 
-        <h3 style="font-size:14px; color:#38bdf8; margin:12px 0 8px 0;">💥 Tournament Boundaries</h3>
+        <h3 style="font-size:14px; color:#2dd4bf; margin:12px 0 8px 0;">💥 Tournament Boundaries</h3>
         <div class="grid-2-tight" id="div-boundaries"></div>
       </div>
 
       <div class="card">
         <h3 style="font-size:15px; margin-bottom:4px;">🏏 Live &amp; Completed Matches</h3>
-        <p style="font-size:11px; color:#94a3b8; margin-bottom:10px;">Tap any match card to open the STUMPS Match Center (Summary, Scorecard, Worm Graph, Superstars &amp; Overs).</p>
+        <p style="font-size:11px; color:#94a3b8; margin-bottom:10px;">Tap any match card to open the STUMPS Match Centre.</p>
         <div id="div-home-matches"></div>
       </div>
     </div>
 
-    <!-- DIVISION TAB 2: TEAMS (2 TEAMS PER ROW COMPACT GRID) -->
+    <!-- DIVISION TAB 2: TEAMS (2 PER ROW) -->
     <div id="dpanel-teams" class="card hidden">
       <h3 style="font-size:15px; margin-bottom:10px;">🛡️ Participating Teams &amp; Squads</h3>
       <div class="grid-2-tight" id="div-teams-grid"></div>
     </div>
 
-    <!-- DIVISION TAB 3: MATCHES (ALL LIVE & PLAYED MATCHES) -->
+    <!-- DIVISION TAB 3: MATCHES -->
     <div id="dpanel-matches" class="card hidden">
       <h3 style="font-size:15px; margin-bottom:10px;">📅 All Division Matches</h3>
       <div id="div-all-matches"></div>
     </div>
 
-    <!-- DIVISION TAB 4: POINTS TABLE (LOGO, NAME, M, W, L, P, NRR) -->
+    <!-- DIVISION TAB 4: POINTS -->
     <div id="dpanel-points" class="card hidden">
       <h3 style="font-size:15px; margin-bottom:8px;">📊 Points Table &amp; Net Run Rate</h3>
       <table>
@@ -237,6 +279,21 @@
       <h3 style="font-size:15px; color:#facc15; margin-bottom:4px;">🏆 Tournament Statistics &amp; Records</h3>
       <p style="font-size:11px; color:#94a3b8; margin-bottom:10px;">Official tournament leaders across all 16 STUMPS categories.</p>
       <div class="grid-2-tight" id="div-16-stats-grid"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW C: FULL-SCREEN STUMPS MATCH CENTRE (EXACT REPLICA)   -->
+  <!-- ========================================================= -->
+  <div id="stumps-match-centre" class="stumps-screen hidden">
+    <div class="stumps-container">
+      <div class="stumps-topbar">
+        <button class="stumps-back-btn" onclick="closeMatchCenter()">←</button>
+        <span class="stumps-topbar-title">Match Centre</span>
+      </div>
+
+      <div class="stumps-tabs" id="mc-tabs-row"></div>
+      <div id="mc-body"></div>
     </div>
   </div>
   <!-- SIGN IN / REGISTER MODAL -->
@@ -282,43 +339,23 @@
     </div>
   </div>
 
-  <!-- STUMPS CSV / EXCEL BASELINE IMPORTER MODAL -->
+  <!-- STUMPS CSV IMPORTER & DATABASE CLEANUP MODAL -->
   <div id="csv-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeCsvModal()">
     <div class="modal-box">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <h3>📥 Import Starting STUMPS Stats</h3>
+        <h3>📥 Admin CSV &amp; Database Tools</h3>
         <button class="btn-dark" style="padding:5px 10px;" onclick="closeCsvModal()">×</button>
       </div>
       <p style="font-size:12px; color:#94a3b8; margin-bottom:8px;">
         Paste rows from Excel/CSV using columns:<br/>
         <strong style="color:#facc15;">Name, Matches, Inn, NO, Runs, Balls, HS, 50s, 100s, 4s, 6s, BowlInn, Overs, BowlRuns, Wkts, Catches, RunOuts</strong>
       </p>
-      <textarea id="csv-input" style="min-height:130px; font-size:12px;" placeholder="Rahul Sharma, 12, 11, 2, 245, 160, 58, 1, 0, 22, 9, 8, 14.0, 95, 10, 4, 1"></textarea>
+      <textarea id="csv-input" style="min-height:110px; font-size:12px;" placeholder="Rahul Sharma, 12, 11, 2, 245, 160, 58, 1, 0, 22, 9, 8, 14.0, 95, 10, 4, 1"></textarea>
       <p id="csv-msg" style="font-size:12px; color:#4ade80; margin-top:6px;"></p>
       <div class="row" style="margin-top:10px;">
-        <button class="btn-green" style="width:100%;" onclick="importCsvStats()">Save Starting Stats</button>
+        <button class="btn-green" style="flex:1;" onclick="importCsvStats()">Save Starting Stats</button>
+        <button style="background:#dc2626; flex:1;" onclick="clearAllPlayersDb()">Clear All Player Data</button>
       </div>
-    </div>
-  </div>
-
-  <!-- STUMPS 5-TAB MATCH CENTER MODAL (SUMMARY, SCORECARD, STATS/WORM, SUPERSTARS, OVERS) -->
-  <div id="mc-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeMatchCenter()">
-    <div class="modal-box">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-        <h3 id="mc-title" style="color:#facc15; font-size:16px;">Match Center</h3>
-        <button class="btn-dark" style="padding:6px 12px;" onclick="closeMatchCenter()">Close</button>
-      </div>
-      <p id="mc-subtitle" style="font-size:12px; color:#4ade80; font-weight:800; margin-bottom:10px;"></p>
-
-      <div class="tabs-bar" style="margin-bottom:10px;">
-        <button class="tab-btn active" id="mctab-summary" onclick="switchMcTab('summary')">Summary</button>
-        <button class="tab-btn" id="mctab-scorecard" onclick="switchMcTab('scorecard')">Scorecard</button>
-        <button class="tab-btn" id="mctab-stats" onclick="switchMcTab('stats')">Stats</button>
-        <button class="tab-btn" id="mctab-superstars" onclick="switchMcTab('superstars')">Superstars</button>
-        <button class="tab-btn" id="mctab-overs" onclick="switchMcTab('overs')">Overs</button>
-      </div>
-
-      <div id="mc-body"></div>
     </div>
   </div>
 
@@ -333,6 +370,9 @@
     let tourneyStream = null;
     let activeMatchModalContext = null;
     let activeMcTab = 'summary';
+    let scSelectedInn = 1;
+    let ballsSelectedInn = 1;
+    let starsFilterTeam = 'all';
 
     const normalizePlayerKey = (name) => (name || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
     const formatOvers = (balls) => `${Math.floor((balls || 0) / 6)}.${(balls || 0) % 6}`;
@@ -405,7 +445,6 @@
           localStorage.setItem('stumps_user_key', key);
           closeAuthModal();
           updateAuthHeader();
-          renderCareerLeaderboards();
           openMyProfileModal();
         } else {
           if (!existing || existing.registered !== true) {
@@ -496,7 +535,7 @@
           <div class="stat-box"><div class="stat-val">${p.threeWickets || 0}</div><div class="stat-lbl">3W+ Hauls</div></div>
         </div>
 
-        <h4 style="color:#38bdf8; font-size:13px; text-transform:uppercase; margin:14px 0 4px 0;">🧤 Fielding Career</h4>
+        <h4 style="color:#2dd4bf; font-size:13px; text-transform:uppercase; margin:14px 0 4px 0;">🧤 Fielding Career</h4>
         <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr);">
           <div class="stat-box"><div class="stat-val">${p.catches || 0}</div><div class="stat-lbl">Catches</div></div>
           <div class="stat-box"><div class="stat-val">${p.runOuts || 0}</div><div class="stat-lbl">Run Outs</div></div>
@@ -519,61 +558,6 @@
     }
     function closePlayerModal() { document.getElementById('player-modal').classList.add('hidden'); }
 
-    function formatPlayerNameCell(key, p) {
-      const badge = (p.registered === true) ? '' : `<span class="unreg-tag">Unregistered Player</span>`;
-      return `<a class="player-link" onclick="openPlayerModal('${key}')">${p.name}</a>${badge}`;
-    }
-
-    function renderCareerLeaderboards() {
-      const entries = Object.entries(allPlayers);
-
-      const batBody = document.getElementById('career-bat-body');
-      batBody.innerHTML = '';
-      entries
-        .filter(([_, p]) => (p.matches || 0) > 0 || (p.runs || 0) > 0)
-        .sort((a, b) => (b[1].runs || 0) - (a[1].runs || 0))
-        .forEach(([key, p]) => {
-          const dismissals = Math.max(0, (p.innings || 0) - (p.notOuts || 0));
-          const avg = dismissals > 0 ? ((p.runs || 0) / dismissals).toFixed(1) : (p.runs || 0).toFixed(1);
-          const sr = (p.balls || 0) > 0 ? (((p.runs || 0) / p.balls) * 100).toFixed(1) : '0.0';
-          const hs = `${p.highScore || 0}${p.highScoreNotOut ? '*' : ''}`;
-          batBody.innerHTML += `
-            <tr>
-              <td>${formatPlayerNameCell(key, p)}</td>
-              <td class="num">${p.matches || 0}</td>
-              <td class="num">${p.innings || 0}</td>
-              <td class="num" style="color:#facc15;">${p.runs || 0}</td>
-              <td class="num">${hs}</td>
-              <td class="num">${avg}</td>
-              <td class="num">${sr}</td>
-            </tr>
-          `;
-        });
-      if (!batBody.innerHTML) batBody.innerHTML = `<tr><td colspan="7" style="color:#64748b;">No career batting stats recorded yet.</td></tr>`;
-
-      const bowlBody = document.getElementById('career-bowl-body');
-      bowlBody.innerHTML = '';
-      entries
-        .filter(([_, p]) => (p.bowlBalls || 0) > 0 || (p.wickets || 0) > 0)
-        .sort((a, b) => ((b[1].wickets || 0) - (a[1].wickets || 0)) || ((a[1].bowlRuns || 0) - (b[1].bowlRuns || 0)))
-        .forEach(([key, p]) => {
-          const econ = (p.bowlBalls || 0) > 0 ? ((p.bowlRuns || 0) / (p.bowlBalls / 6)).toFixed(2) : '0.00';
-          const bbi = (p.bestWickets || 0) > 0 ? `${p.bestWickets}/${p.bestRuns}` : '-';
-          bowlBody.innerHTML += `
-            <tr>
-              <td>${formatPlayerNameCell(key, p)}</td>
-              <td class="num">${p.bowlInnings || 0}</td>
-              <td class="num">${formatOvers(p.bowlBalls)}</td>
-              <td class="num">${p.bowlRuns || 0}</td>
-              <td class="num" style="color:#facc15;">${p.wickets || 0}</td>
-              <td class="num">${econ}</td>
-              <td class="num">${bbi}</td>
-            </tr>
-          `;
-        });
-      if (!bowlBody.innerHTML) bowlBody.innerHTML = `<tr><td colspan="7" style="color:#64748b;">No career bowling stats recorded yet.</td></tr>`;
-    }
-
     function openCsvModal() {
       document.getElementById('csv-msg').textContent = '';
       document.getElementById('csv-modal').classList.remove('hidden');
@@ -584,6 +568,13 @@
       const str = String(ovVal || '0');
       const parts = str.split('.');
       return ((parseInt(parts[0]) || 0) * 6) + (parseInt(parts[1]) || 0);
+    }
+
+    async function clearAllPlayersDb() {
+      if (!confirm('Delete all player career records from Firebase?')) return;
+      await fetch(`${DB_URL}/players.json`, { method: 'DELETE' }).catch(() => {});
+      allPlayers = {};
+      document.getElementById('csv-msg').textContent = 'All player records cleared!';
     }
 
     async function importCsvStats() {
@@ -644,8 +635,8 @@
       }
 
       msgEl.textContent = `Imported starting stats for ${importedCount} player(s)!`;
-      renderCareerLeaderboards();
     }
+
     function copyShareLink() {
       const shareUrl = `${window.location.origin}${window.location.pathname}?code=${activeCode}`;
       if (navigator.clipboard) {
@@ -664,7 +655,7 @@
         return;
       }
 
-      statusEl.style.color = '#38bdf8';
+      statusEl.style.color = '#2dd4bf';
       statusEl.textContent = 'Loading Society Tournaments...';
 
       try {
@@ -716,18 +707,20 @@
           if (!payload) return;
           if (payload.path === '/' && payload.data && payload.data.teams) {
             sData = payload.data;
-            renderSocietyDivisionsHome();
-            if (!document.getElementById('view-division-detail').classList.contains('hidden')) renderDivisionDetail();
           } else if (payload.path && sData) {
             const parts = payload.path.split('/').filter(Boolean);
             if (parts[0] === 'divisions' && parts[1] && sData.divisions?.[parts[1]]) {
               if (parts.length === 2) sData.divisions[parts[1]] = payload.data;
               else if (parts.length === 3) sData.divisions[parts[1]][parts[2]] = payload.data;
-              renderSocietyDivisionsHome();
-              if (!document.getElementById('view-division-detail').classList.contains('hidden') && activeDivKey === parts[1]) {
-                renderDivisionDetail();
-              }
             }
+          }
+          renderSocietyDivisionsHome();
+          if (!document.getElementById('view-division-detail').classList.contains('hidden')) {
+            renderDivisionDetail();
+          }
+          // AUTO-REFRESH LIVE MATCH CENTRE IN REAL TIME WITHOUT CLOSING!
+          if (!document.getElementById('stumps-match-centre').classList.contains('hidden') && activeMatchModalContext?.isLive) {
+            refreshLiveMatchCenterData();
           }
         });
       } catch (err) {
@@ -766,7 +759,7 @@
           ? `<span class="live-badge"><span class="pulse-dot"></span>LIVE MATCH</span>`
           : (div.status === 'ended'
               ? `<span style="font-size:10px; font-weight:800; color:#facc15;">🏆 COMPLETED</span>`
-              : `<span style="font-size:10px; font-weight:800; color:#38bdf8;">● ONGOING</span>`);
+              : `<span style="font-size:10px; font-weight:800; color:#2dd4bf;">● ONGOING</span>`);
 
         const card = document.createElement('div');
         card.className = 'div-card';
@@ -785,7 +778,6 @@
         grid.appendChild(card);
       });
     }
-
     function openDivisionDetail(divKey) {
       activeDivKey = divKey;
       document.getElementById('view-society-home').classList.add('hidden');
@@ -799,15 +791,6 @@
         document.getElementById('dtab-' + t).classList.toggle('active', t === tabName);
         document.getElementById('dpanel-' + t).classList.toggle('hidden', t !== tabName);
       });
-    }
-
-    function getPlayerTeamName(playerName) {
-      if (!sData || !sData.teams) return 'Society XI';
-      const target = (playerName || '').trim().toLowerCase();
-      for (const t of sData.teams) {
-        if ((t.players || []).some(p => (p.name || '').trim().toLowerCase() === target)) return t.name;
-      }
-      return 'Society XI';
     }
 
     function computeDivisionStats(div) {
@@ -927,7 +910,6 @@
       const div = sData.divisions?.[activeDivKey] || {};
       const stats = computeDivisionStats(div);
 
-      // Header: Banner, Name, Date & Champions
       const bannerEl = document.getElementById('div-hero-banner');
       if (div.banner) {
         bannerEl.src = div.banner;
@@ -959,7 +941,6 @@
         champWrap.classList.add('hidden');
       }
 
-      // HOME TAB: Top Players & Boundaries
       document.getElementById('div-top-players').innerHTML = `
         <div class="stat-tile">
           <div class="stat-tile-lbl">🏏 Max Runs</div>
@@ -986,7 +967,6 @@
         </div>
       `;
 
-      // HOME & MATCHES TABS: Live + Completed Match Cards
       const buildMatchCardsHtml = () => {
         let html = '';
         const lm = div.liveMatch;
@@ -995,7 +975,7 @@
             <div class="match-card live" onclick="openLiveMatchCenter()">
               <div style="display:flex; justify-content:space-between; align-items:center;">
                 <span class="live-badge"><span class="pulse-dot"></span>LIVE • MATCH ${lm.matchNo || 1} (INN ${lm.innings || 1})</span>
-                <span style="font-size:11px; color:#4ade80; font-weight:800;">Tap for Live STUMPS View →</span>
+                <span style="font-size:11px; color:#34d399; font-weight:800;">Open Match Centre →</span>
               </div>
               <div class="match-teams">
                 <div class="team-side"><img class="team-logo" src="${lm.teamLogo || ''}" /><span>${lm.teamName}</span></div>
@@ -1013,8 +993,8 @@
           html += `
             <div class="match-card completed" onclick="openCompletedMatchCenter(${c.matchNo})">
               <div style="display:flex; justify-content:space-between; align-items:center;">
-                <span style="font-size:11px; font-weight:800; color:#38bdf8;">MATCH ${c.matchNo} • COMPLETED</span>
-                <span style="font-size:11px; color:#94a3b8; font-weight:700;">Tap for STUMPS Center →</span>
+                <span style="font-size:11px; font-weight:800; color:#2dd4bf;">MATCH ${c.matchNo} • COMPLETED</span>
+                <span style="font-size:11px; color:#94a3b8; font-weight:700;">Match Centre →</span>
               </div>
               <div class="match-teams">
                 <div class="team-side"><img class="team-logo" src="${t1.logo}" /><span>${t1.name}</span></div>
@@ -1036,7 +1016,6 @@
       document.getElementById('div-home-matches').innerHTML = cardsHtml;
       document.getElementById('div-all-matches').innerHTML = cardsHtml;
 
-      // TEAMS TAB: Compact 2-Per-Row Grid
       const teamsGrid = document.getElementById('div-teams-grid');
       teamsGrid.innerHTML = '';
       (sData.teams || []).forEach(t => {
@@ -1055,7 +1034,6 @@
         `;
       });
 
-      // POINTS TAB: Logo + Name, M, W, L, P, NRR
       const ptsBody = document.getElementById('div-points-body');
       ptsBody.innerHTML = '';
       let rows = Object.values(div.standings || {});
@@ -1078,7 +1056,6 @@
         `;
       });
 
-      // STATISTICS TAB: All 16 Achievements (2 Per Row)
       const tiles = [
         { lbl: '1. Most Runs', val: `${stats.topRuns.runs} Runs`, sub: stats.topRuns.name, team: stats.topRuns.team },
         { lbl: '2. Most Wickets', val: `${stats.topWkts.wickets} Wkts`, sub: stats.topWkts.name, team: stats.topWkts.team },
@@ -1107,18 +1084,24 @@
         </div>
       `).join('');
     }
-    function openLiveMatchCenter() {
+    function buildLiveMatchContext() {
       const div = sData.divisions?.[activeDivKey];
-      if (!div || !div.liveMatch) return;
+      if (!div || !div.liveMatch) return null;
       const lm = div.liveMatch;
       const inn1 = lm.inn1Summary;
+      const t1Obj = (sData.teams || []).find(t => t.name === (inn1 ? inn1.teamName : lm.teamName)) || {};
+      const t2Obj = (sData.teams || []).find(t => t.name === (inn1 ? lm.teamName : lm.bowlingTeamName)) || {};
 
-      activeMatchModalContext = {
+      return {
         isLive: true,
         matchNo: lm.matchNo || 1,
-        resultText: lm.winnerText || `LIVE • Innings ${lm.innings || 1}`,
+        resultText: lm.winnerText || '',
         t1Name: inn1 ? inn1.teamName : lm.teamName,
         t2Name: inn1 ? lm.teamName : (lm.bowlingTeamName || 'Team 2'),
+        t1Logo: t1Obj.logo || '',
+        t2Logo: t2Obj.logo || '',
+        t1Players: t1Obj.players || [],
+        t2Players: t2Obj.players || [],
         inn1Runs: inn1 ? inn1.runs : lm.runs,
         inn1Wickets: inn1 ? inn1.wickets : lm.wickets,
         inn1Balls: inn1 ? inn1.balls : lm.balls,
@@ -1139,128 +1122,154 @@
         inn2Fow: inn1 ? (lm.fow || []) : [],
         liveRaw: lm
       };
+    }
 
-      document.getElementById('mc-title').textContent = `Match ${activeMatchModalContext.matchNo}: ${activeMatchModalContext.t1Name} vs ${activeMatchModalContext.t2Name}`;
-      document.getElementById('mc-subtitle').textContent = activeMatchModalContext.resultText;
-      switchMcTab('summary');
-      document.getElementById('mc-modal').classList.remove('hidden');
+    function openLiveMatchCenter() {
+      const ctx = buildLiveMatchContext();
+      if (!ctx) return;
+      activeMatchModalContext = ctx;
+      scSelectedInn = ctx.liveRaw.innings || 1;
+      ballsSelectedInn = ctx.liveRaw.innings || 1;
+      starsFilterTeam = 'all';
+      setupMatchCenterTabs(true);
+      switchMcTab('live');
+      document.getElementById('stumps-match-centre').classList.remove('hidden');
+    }
+
+    function refreshLiveMatchCenterData() {
+      const ctx = buildLiveMatchContext();
+      if (!ctx) return;
+      activeMatchModalContext = ctx;
+      renderMatchCenterTab();
     }
 
     function openCompletedMatchCenter(matchNo) {
       const div = sData.divisions?.[activeDivKey];
       const comp = (div?.completedMatches || {})[`match_${matchNo}`];
       if (!comp) return;
+      const t1Obj = sData.teams[comp.batFirstIdx] || { name: '1st Innings', logo: '', players: [] };
+      const t2Obj = sData.teams[comp.batSecondIdx] || { name: '2nd Innings', logo: '', players: [] };
+      const winObj = (comp.winnerIdx !== null && comp.winnerIdx !== undefined) ? sData.teams[comp.winnerIdx] : null;
 
       activeMatchModalContext = {
         isLive: false,
         matchNo: comp.matchNo,
-        resultText: `🏆 ${comp.resultText}`,
-        t1Name: sData.teams[comp.batFirstIdx]?.name || '1st Innings',
-        t2Name: sData.teams[comp.batSecondIdx]?.name || '2nd Innings',
+        resultText: comp.resultText,
+        winnerLogo: winObj?.logo || '',
+        t1Name: t1Obj.name,
+        t2Name: t2Obj.name,
+        t1Logo: t1Obj.logo,
+        t2Logo: t2Obj.logo,
+        t1Players: t1Obj.players || [],
+        t2Players: t2Obj.players || [],
         ...comp
       };
 
-      document.getElementById('mc-title').textContent = `Match ${comp.matchNo}: ${activeMatchModalContext.t1Name} vs ${activeMatchModalContext.t2Name}`;
-      document.getElementById('mc-subtitle').textContent = activeMatchModalContext.resultText;
+      scSelectedInn = 1;
+      ballsSelectedInn = 1;
+      starsFilterTeam = 'all';
+      setupMatchCenterTabs(false);
       switchMcTab('summary');
-      document.getElementById('mc-modal').classList.remove('hidden');
+      document.getElementById('stumps-match-centre').classList.remove('hidden');
     }
 
-    function closeMatchCenter() { document.getElementById('mc-modal').classList.add('hidden'); }
+    function closeMatchCenter() {
+      document.getElementById('stumps-match-centre').classList.add('hidden');
+      activeMatchModalContext = null;
+    }
+
+    function setupMatchCenterTabs(isLive) {
+      const row = document.getElementById('mc-tabs-row');
+      const firstTab = isLive
+        ? '<button class="stumps-tab active" id="mctab-live" onclick="switchMcTab(\'live\')">Live</button>'
+        : '<button class="stumps-tab active" id="mctab-summary" onclick="switchMcTab(\'summary\')">Summary</button>';
+      row.innerHTML = firstTab +
+        '<button class="stumps-tab" id="mctab-scorecard" onclick="switchMcTab(\'scorecard\')">Scorecard</button>' +
+        '<button class="stumps-tab" id="mctab-stats" onclick="switchMcTab(\'stats\')">Stats</button>' +
+        '<button class="stumps-tab" id="mctab-superstars" onclick="switchMcTab(\'superstars\')">Super Stars</button>' +
+        '<button class="stumps-tab" id="mctab-balls" onclick="switchMcTab(\'balls\')">Balls</button>';
+    }
 
     function switchMcTab(tabName) {
       activeMcTab = tabName;
-      ['summary', 'scorecard', 'stats', 'superstars', 'overs'].forEach(t => {
-        document.getElementById('mctab-' + t).classList.toggle('active', t === tabName);
-      });
+      document.querySelectorAll('.stumps-tab').forEach(el => el.classList.remove('active'));
+      const btn = document.getElementById('mctab-' + tabName);
+      if (btn) btn.classList.add('active');
       renderMatchCenterTab();
     }
 
     function buildWormGraphSvg(worm1, worm2, t1Name, t2Name, maxOvers) {
-      const w = 520, h = 210, padL = 36, padR = 14, padT = 16, padB = 26;
+      const w = 500, h = 220, padL = 38, padR = 16, padT = 18, padB = 28;
       const plotW = w - padL - padR;
       const plotH = h - padT - padB;
-
       const allPts = [...(worm1 || []), ...(worm2 || [])];
       const maxRuns = Math.max(20, ...allPts.map(p => p.runs || 0));
       const totalOv = Math.max(1, maxOvers || 8, ...allPts.map(p => p.over || 0));
 
       const toX = (ov) => padL + ((ov / totalOv) * plotW);
       const toY = (r) => padT + plotH - ((r / maxRuns) * plotH);
-
       const makePath = (pts) => (pts || []).map((p, i) => `${i === 0 ? 'M' : 'L'} ${toX(p.over).toFixed(1)} ${toY(p.runs).toFixed(1)}`).join(' ');
-      const makeDots = (pts, color) => (pts || []).map(p => {
-        const cx = toX(p.over).toFixed(1);
-        const cy = toY(p.runs).toFixed(1);
-        return `<circle cx="${cx}" cy="${cy}" r="3.5" fill="${color}" />`;
-      }).join('');
+      const makeDots = (pts, color) => (pts || []).map(p => `<circle cx="${toX(p.over).toFixed(1)}" cy="${toY(p.runs).toFixed(1)}" r="3.5" fill="${color}" />`).join('');
 
       let gridLines = '';
       for (let i = 0; i <= 4; i++) {
         const rVal = Math.round((maxRuns / 4) * i);
         const y = toY(rVal).toFixed(1);
-        gridLines += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#334155" stroke-dasharray="3,3" />
-                      <text x="${padL - 5}" y="${Number(y) + 3}" fill="#94a3b8" font-size="9" text-anchor="end">${rVal}</text>`;
+        gridLines += `<line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="#334155" stroke-width="0.7" />` +
+                     `<text x="${padL - 6}" y="${Number(y) + 3}" fill="#9ca3af" font-size="10" text-anchor="end">${rVal}</text>`;
       }
 
-      return `
-        <div style="background:#0f172a; border:1px solid #334155; border-radius:12px; padding:10px; margin-bottom:10px;">
-          <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800; margin-bottom:6px;">
-            <span style="color:#38bdf8;">● ${t1Name}</span>
-            <span style="color:#facc15;">● ${t2Name}</span>
-          </div>
-          <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;">
-            ${gridLines}
-            <path d="${makePath(worm1)}" fill="none" stroke="#38bdf8" stroke-width="2.5" />
-            <path d="${makePath(worm2)}" fill="none" stroke="#facc15" stroke-width="2.5" />
-            ${makeDots(worm1, '#38bdf8')}
-            ${makeDots(worm2, '#facc15')}
-            <text x="${w / 2}" y="${h - 4}" fill="#94a3b8" font-size="10" text-anchor="middle">Overs (0 to ${totalOv})</text>
-          </svg>
-        </div>
-      `;
+      return '<div style="background:#1c1c1e; border-radius:14px; padding:14px; margin:12px; color:#ffffff;">' +
+        '<div style="font-size:16px; font-weight:700;">Worm graph</div>' +
+        '<div style="font-size:11px; color:#9ca3af; margin-bottom:10px;">Scoring comparison</div>' +
+        '<div style="display:flex; gap:16px; font-size:12px; font-weight:700; margin-bottom:8px;">' +
+          `<span style="color:#f87171;">● ${t1Name}</span>` +
+          `<span style="color:#9ca3af;">■ ${t2Name}</span>` +
+        '</div>' +
+        `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;">` +
+          gridLines +
+          `<path d="${makePath(worm1)}" fill="none" stroke="#f87171" stroke-width="2.5" />` +
+          `<path d="${makePath(worm2)}" fill="none" stroke="#9ca3af" stroke-width="2.5" />` +
+          makeDots(worm1, '#f87171') +
+          makeDots(worm2, '#9ca3af') +
+          `<text x="${padL}" y="${h - 4}" fill="#9ca3af" font-size="10">0 overs</text>` +
+          `<text x="${w - padR}" y="${h - 4}" fill="#9ca3af" font-size="10" text-anchor="end">${totalOv}</text>` +
+        '</svg></div>';
     }
 
     function computeStumpsSuperstars(m) {
       const ptsMap = {};
-      const addPts = (name, team, pts, breakdown) => {
+      const addPts = (name, teamIdx, pts) => {
         if (!name || name === 'Last Man') return;
-        if (!ptsMap[name]) ptsMap[name] = { name, team, pts: 0, notes: [] };
+        if (!ptsMap[name]) ptsMap[name] = { name, teamIdx, pts: 0 };
         ptsMap[name].pts += pts;
-        if (breakdown) ptsMap[name].notes.push(breakdown);
       };
 
-      const scoreBat = (batMap, team) => {
+      const scoreBat = (batMap, teamIdx) => {
         Object.values(batMap || {}).forEach(b => {
-          let p = (b.runs || 0) * 1 + (b.fours || 0) * 1 + (b.sixes || 0) * 2;
-          if ((b.runs || 0) >= 50) p += 16;
-          else if ((b.runs || 0) >= 30) p += 8;
-          if (b.out && (b.runs || 0) === 0) p -= 2;
-          addPts(b.name, team, p, `${b.runs}(${b.balls})`);
+          let p = (b.runs || 0) * 1.0 + (b.fours || 0) * 0.5 + (b.sixes || 0) * 1.0;
+          if ((b.runs || 0) >= 30) p += 4;
+          addPts(b.name, teamIdx, p);
         });
       };
-
-      const scoreBowl = (bowlMap, team) => {
+      const scoreBowl = (bowlMap, teamIdx) => {
         Object.values(bowlMap || {}).forEach(bw => {
-          let p = (bw.wickets || 0) * 25 + (bw.maidens || 0) * 12;
-          if ((bw.wickets || 0) >= 3) p += 16;
-          addPts(bw.name, team, p, `${bw.wickets}/${bw.runs}`);
+          let p = (bw.wickets || 0) * 6.0 + (bw.maidens || 0) * 3.0;
+          addPts(bw.name, teamIdx, p);
         });
       };
-
-      const scoreField = (fldMap, team) => {
+      const scoreField = (fldMap, teamIdx) => {
         Object.entries(fldMap || {}).forEach(([fname, f]) => {
-          const p = (f.catches || 0) * 8 + (f.stumpings || 0) * 12 + (f.runOuts || 0) * 10;
-          if (p > 0) addPts(fname, team, p, `Fielding`);
+          addPts(fname, teamIdx, (f.catches || 0) * 2.5 + (f.stumpings || 0) * 3.5 + (f.runOuts || 0) * 3.0);
         });
       };
 
-      scoreBat(m.inn1Batting, m.t1Name);
-      scoreBat(m.inn2Batting, m.t2Name);
-      scoreBowl(m.inn1Bowling, m.t2Name);
-      scoreBowl(m.inn2Bowling, m.t1Name);
-      scoreField(m.inn1Fielding, m.t2Name);
-      scoreField(m.inn2Fielding, m.t1Name);
+      scoreBat(m.inn1Batting, 1);
+      scoreBat(m.inn2Batting, 2);
+      scoreBowl(m.inn1Bowling, 2);
+      scoreBowl(m.inn2Bowling, 1);
+      scoreField(m.inn1Fielding, 2);
+      scoreField(m.inn2Fielding, 1);
 
       return Object.values(ptsMap).sort((a, b) => b.pts - a.pts);
     }
@@ -1269,132 +1278,230 @@
       const body = document.getElementById('mc-body');
       if (!m) return;
 
-      if (activeMcTab === 'summary') {
-        const topBat1 = Object.values(m.inn1Batting || {}).sort((a, b) => b.runs - a.runs)[0];
-        const topBowl1 = Object.values(m.inn1Bowling || {}).sort((a, b) => (b.wickets - a.wickets) || (a.runs - b.runs))[0];
-        const topBat2 = Object.values(m.inn2Batting || {}).sort((a, b) => b.runs - a.runs)[0];
-        const topBowl2 = Object.values(m.inn2Bowling || {}).sort((a, b) => (b.wickets - a.wickets) || (a.runs - b.runs))[0];
+      if (activeMcTab === 'live' && m.liveRaw) {
+        const lm = m.liveRaw;
+        const crr = (lm.balls || 0) > 0 ? ((lm.runs || 0) / (lm.balls / 6)).toFixed(1) : '0.0';
+        const proj = Math.round(Number(crr) * (lm.maxOvers || 8));
+        const pRuns = lm.currentPartnership?.runs || 0;
+        const pBalls = lm.currentPartnership?.balls || 0;
+        const s1Sr = (lm.striker?.balls || 0) > 0 ? (((lm.striker.runs || 0) / lm.striker.balls) * 100).toFixed(1) : '0.0';
+        const s2Sr = (lm.nonStriker?.balls || 0) > 0 ? (((lm.nonStriker.runs || 0) / lm.nonStriker.balls) * 100).toFixed(1) : '0.0';
+        const bwEcon = (lm.bowler?.balls || 0) > 0 ? ((lm.bowler.runs || 0) / (lm.bowler.balls / 6)).toFixed(1) : '0.0';
 
-        let liveChaseHtml = '';
-        if (m.isLive && m.liveRaw) {
-          const lm = m.liveRaw;
-          const ballsHtml = (lm.thisOver || []).map(b => {
-            const cls = b === '4' ? 'four' : (b === '6' ? 'six' : (b === 'W' ? 'out' : ''));
-            return `<span class="b-pill ${cls}">${b}</span>`;
-          }).join('');
-          liveChaseHtml = `
-            <div style="background:#0f172a; border:1px solid #22c55e; border-radius:10px; padding:10px; margin-bottom:10px;">
-              <div style="font-size:12px; color:#4ade80; font-weight:800;">
-                Striker: ${lm.striker?.name || '-'} (${lm.striker?.runs || 0} off ${lm.striker?.balls || 0}) • Bowler: ${lm.bowler?.name || '-'} (${lm.bowler?.wickets || 0}/${lm.bowler?.runs || 0})
-              </div>
-              <div class="over-balls"><span style="font-size:11px; color:#94a3b8; align-self:center;">This Over:</span>${ballsHtml}</div>
-            </div>
-          `;
+        const recentOvers = [...(lm.overLogs || [])].reverse();
+        if (lm.thisOver && lm.thisOver.length > 0) {
+          const curOvRuns = lm.thisOver.reduce((s, b) => s + ((b === 'WD' || b === 'NB') ? 1 : (isNaN(parseInt(b)) ? 0 : parseInt(b))), 0);
+          recentOvers.unshift({
+            over: formatOvers(lm.balls),
+            bowler: lm.bowler?.name || 'Bowler',
+            balls: lm.thisOver,
+            runs: curOvRuns,
+            scoreAfter: `${lm.runs}-${lm.wickets}`
+          });
         }
 
-        body.innerHTML = `
-          ${liveChaseHtml}
-          <div class="inn-badge"><span>1st Innings: ${m.t1Name}</span><span>${m.inn1Runs}-${m.inn1Wickets} (${formatOvers(m.inn1Balls)})</span></div>
-          <div class="grid-2-tight" style="margin-bottom:10px;">
-            <div class="stat-tile"><div class="stat-tile-lbl">Top Batter</div><div class="stat-tile-sub">${topBat1 ? `${topBat1.name} (${topBat1.runs} off ${topBat1.balls})` : '-'}</div></div>
-            <div class="stat-tile"><div class="stat-tile-lbl">Top Bowler</div><div class="stat-tile-sub">${topBowl1 ? `${topBowl1.name} (${topBowl1.wickets}/${topBowl1.runs})` : '-'}</div></div>
-          </div>
-
-          ${m.inn2Runs !== null && m.inn2Runs !== undefined ? `
-            <div class="inn-badge"><span>2nd Innings: ${m.t2Name}</span><span>${m.inn2Runs}-${m.inn2Wickets} (${formatOvers(m.inn2Balls)})</span></div>
-            <div class="grid-2-tight">
-              <div class="stat-tile"><div class="stat-tile-lbl">Top Batter</div><div class="stat-tile-sub">${topBat2 ? `${topBat2.name} (${topBat2.runs} off ${topBat2.balls})` : '-'}</div></div>
-              <div class="stat-tile"><div class="stat-tile-lbl">Top Bowler</div><div class="stat-tile-sub">${topBowl2 ? `${topBowl2.name} (${topBowl2.wickets}/${topBowl2.runs})` : '-'}</div></div>
-            </div>
-          ` : '<p style="font-size:12px; color:#94a3b8;">2nd Innings has not started yet.</p>'}
-        `;
-      } else if (activeMcTab === 'scorecard') {
-        const buildSc = (tName, runs, wkts, balls, batMap, bowlMap, fowList) => {
-          const batRows = Object.values(batMap || {}).map(b => {
-            const sr = b.balls > 0 ? ((b.runs / b.balls) * 100).toFixed(1) : '0.0';
-            const st = b.out ? `<span class="how-out">${b.howOut || 'Out'}</span>` : `<span class="how-out" style="color:#4ade80;">Not Out</span>`;
-            return `<tr><td>${b.name}${st}</td><td class="num">${b.runs}</td><td class="num">${b.balls}</td><td class="num">${b.fours || 0}</td><td class="num">${b.sixes || 0}</td><td class="num">${sr}</td></tr>`;
+        const recentCardsHtml = recentOvers.map(o => {
+          const pills = (o.balls || []).map(b => {
+            const cls = b === '4' ? 'four' : (b === '6' ? 'six' : (b === 'W' ? 'out' : ''));
+            return `<span class="stumps-ball ${cls}">${b}</span>`;
           }).join('');
+          return '<div class="stumps-over-card">' +
+            `<div class="stumps-ball-row">${pills}</div>` +
+            '<div class="stumps-over-mid">' +
+              `<div><div>${lm.striker?.name || '-'} &nbsp; ${lm.striker?.runs || 0}(${lm.striker?.balls || 0})</div><div>${lm.nonStriker?.name !== 'Last Man' ? (lm.nonStriker?.name + ' &nbsp; ' + (lm.nonStriker?.runs || 0) + '(' + (lm.nonStriker?.balls || 0) + ')') : ''}</div></div>` +
+              `<div style="text-align:right;"><div>${o.bowler}</div><div>${formatOvers(lm.bowler?.balls)} - ${lm.bowler?.maidens || 0} - ${lm.bowler?.runs || 0} - ${lm.bowler?.wickets || 0}</div></div>` +
+            '</div>' +
+            `<div class="stumps-over-foot"><span>Overs ${o.over}</span><span>Runs ${o.runs}</span><span>Score ${o.scoreAfter}</span></div>` +
+          '</div>';
+        }).join('') || '<p style="text-align:center; font-size:12px; color:#6b7280; padding:12px;">First over in progress...</p>';
 
-          const bowlRows = Object.values(bowlMap || {}).map(bw => {
-            const econ = bw.balls > 0 ? (bw.runs / (bw.balls / 6)).toFixed(2) : '0.00';
-            return `<tr><td>${bw.name}</td><td class="num">${formatOvers(bw.balls)}</td><td class="num">${bw.maidens || 0}</td><td class="num">${bw.runs}</td><td class="num">${bw.wickets}</td><td class="num">${econ}</td></tr>`;
-          }).join('');
+        const chaseText = (lm.innings === 2 && Number(lm.target) > 0)
+          ? `Target: ${lm.target} • Need ${Math.max(0, Number(lm.target) - (lm.runs || 0))} in ${Math.max(0, ((lm.maxOvers || 8) * 6) - (lm.balls || 0))} balls`
+          : `Proj. Score - ${proj} &nbsp;&nbsp;&nbsp; Partnership - ${pRuns}(${pBalls})`;
 
-          const fowText = (fowList || []).map(f => `${f.runs}-${f.wicketNo} (${f.batter}, ${f.over} ov)`).join(' • ');
+        const nonStrikerRowHtml = (lm.nonStriker && lm.nonStriker.name !== 'Last Man')
+          ? `<tr><td>${lm.nonStriker.name}</td><td class="num">${lm.nonStriker.runs || 0}</td><td class="num">${lm.nonStriker.balls || 0}</td><td class="num">${lm.nonStriker.fours || 0}</td><td class="num">${lm.nonStriker.sixes || 0}</td><td class="num">${s2Sr}</td></tr>`
+          : '';
 
-          return `
-            <div class="inn-badge"><span>${tName}</span><span>${runs}-${wkts} (${formatOvers(balls)})</span></div>
-            <table style="margin-bottom:6px;">
-              <thead><tr><th>Batter</th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th><th class="num">SR</th></tr></thead>
-              <tbody>${batRows || '<tr><td colspan="6" style="color:#64748b;">No batting data</td></tr>'}</tbody>
-            </table>
-            ${fowText ? `<div style="font-size:11px; color:#94a3b8; background:#0f172a; padding:6px 8px; border-radius:8px; margin-bottom:8px;"><strong>Fall of Wickets:</strong> ${fowText}</div>` : ''}
-            <table style="margin-bottom:14px;">
-              <thead><tr><th>Bowler</th><th class="num">O</th><th class="num">M</th><th class="num">R</th><th class="num">W</th><th class="num">ECON</th></tr></thead>
-              <tbody>${bowlRows || '<tr><td colspan="6" style="color:#64748b;">No bowling data</td></tr>'}</tbody>
-            </table>
-          `;
+        body.innerHTML =
+          '<div class="stumps-live-hero">' +
+            `<div class="stumps-team-title">${lm.teamName}</div>` +
+            `<div class="stumps-inn-sub">${lm.innings === 2 ? '2nd Innings' : '1st Innings'}</div>` +
+            `<div class="stumps-big-score">${lm.runs || 0}-${lm.wickets || 0}</div>` +
+            '<div class="stumps-meta-line">' +
+              `<div>Overs - ${formatOvers(lm.balls)} / ${lm.maxOvers || 8} &nbsp;&nbsp;&nbsp; CRR - ${crr}</div>` +
+              `<div>${chaseText}</div>` +
+            '</div>' +
+          '</div>' +
+          '<table class="stumps-table">' +
+            '<thead><tr><th>Batsman</th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th><th class="num">SR</th></tr></thead>' +
+            '<tbody>' +
+              `<tr><td>${lm.striker?.name || 'Batter'} *</td><td class="num">${lm.striker?.runs || 0}</td><td class="num">${lm.striker?.balls || 0}</td><td class="num">${lm.striker?.fours || 0}</td><td class="num">${lm.striker?.sixes || 0}</td><td class="num">${s1Sr}</td></tr>` +
+              nonStrikerRowHtml +
+            '</tbody>' +
+          '</table>' +
+          '<table class="stumps-table" style="margin-top:6px;">' +
+            '<thead><tr><th>Bowler</th><th class="num">O</th><th class="num">M</th><th class="num">R</th><th class="num">W</th><th class="num">Eco</th></tr></thead>' +
+            '<tbody>' +
+              `<tr><td>${lm.bowler?.name || 'Bowler'}</td><td class="num">${formatOvers(lm.bowler?.balls)}</td><td class="num">${lm.bowler?.maidens || 0}</td><td class="num">${lm.bowler?.runs || 0}</td><td class="num">${lm.bowler?.wickets || 0}</td><td class="num">${bwEcon}</td></tr>` +
+            '</tbody>' +
+          '</table>' +
+          '<div class="stumps-teal-bar">Recent Overs</div>' +
+          recentCardsHtml;
+      }
+
+      else if (activeMcTab === 'summary') {
+        const buildTop3SideBySide = (batMap, bowlMap) => {
+          const bats = Object.values(batMap || {}).sort((a, b) => b.runs - a.runs).slice(0, 3);
+          const bowls = Object.values(bowlMap || {}).sort((a, b) => (b.wickets - a.wickets) || (a.runs - b.runs)).slice(0, 3);
+          const batCol = bats.map(b => `<div class="stumps-sum-row"><span>${b.name}</span><span>${b.runs}${!b.out ? '*' : ''}(${b.balls})</span></div>`).join('');
+          const bowlCol = bowls.map(bw => `<div class="stumps-sum-row"><span>${bw.name}</span><span>${bw.wickets}-${bw.runs}</span></div>`).join('');
+          return `<div class="stumps-sum-grid"><div>${batCol}</div><div>${bowlCol}</div></div>`;
         };
 
-        let html = buildSc(m.t1Name, m.inn1Runs, m.inn1Wickets, m.inn1Balls, m.inn1Batting, m.inn1Bowling, m.inn1Fow);
-        if (m.inn2Runs !== null && m.inn2Runs !== undefined) {
-          html += buildSc(m.t2Name, m.inn2Runs, m.inn2Wickets, m.inn2Balls, m.inn2Batting, m.inn2Bowling, m.inn2Fow);
-        }
-        body.innerHTML = html;
+        body.innerHTML =
+          '<div class="stumps-sum-block">' +
+            `<div class="stumps-sum-head"><span>${m.t1Name}</span><span>${m.inn1Runs}-${m.inn1Wickets} (${formatOvers(m.inn1Balls)})</span></div>` +
+            buildTop3SideBySide(m.inn1Batting, m.inn1Bowling) +
+          '</div>' +
+          '<div class="stumps-sum-block">' +
+            `<div class="stumps-sum-head"><span>${m.t2Name}</span><span>${m.inn2Runs}-${m.inn2Wickets} (${formatOvers(m.inn2Balls)})</span></div>` +
+            buildTop3SideBySide(m.inn2Batting, m.inn2Bowling) +
+          '</div>' +
+          '<div style="padding:16px; display:flex; align-items:center; gap:12px; border-bottom:1px solid #e5e7eb;">' +
+            (m.winnerLogo ? `<img src="${m.winnerLogo}" style="width:48px; height:48px; border-radius:50%; object-fit:cover; border:1px solid #d1d5db;" />` : '') +
+            '<div>' +
+              '<div style="font-size:11px; color:#6b7280; font-weight:600;">Winner</div>' +
+              `<div style="font-size:15px; font-weight:800; color:#111827; margin-top:2px;">${m.resultText}</div>` +
+            '</div>' +
+          '</div>';
+      }
+
+      else if (activeMcTab === 'scorecard') {
+        const isInn1 = (scSelectedInn === 1);
+        const batMap = isInn1 ? m.inn1Batting : m.inn2Batting;
+        const bowlMap = isInn1 ? m.inn1Bowling : m.inn2Bowling;
+        const runs = isInn1 ? m.inn1Runs : (m.inn2Runs || 0);
+        const wkts = isInn1 ? m.inn1Wickets : (m.inn2Wickets || 0);
+        const balls = isInn1 ? m.inn1Balls : (m.inn2Balls || 0);
+        const fowList = isInn1 ? m.inn1Fow : m.inn2Fow;
+        const squadPlayers = isInn1 ? m.t1Players : m.t2Players;
+
+        const battedNames = new Set(Object.keys(batMap || {}));
+        const yetToBat = (squadPlayers || []).map(p => p.name).filter(n => !battedNames.has(n));
+
+        const batRows = Object.values(batMap || {}).map(b => {
+          const sr = b.balls > 0 ? ((b.runs / b.balls) * 100).toFixed(1) : '0.0';
+          const status = b.out ? (b.howOut || 'out') : 'not out';
+          return `<tr><td>${b.name}<span class="stumps-dismissal">${status}</span></td><td class="num">${b.runs}</td><td class="num">${b.balls}</td><td class="num">${b.fours || 0}</td><td class="num">${b.sixes || 0}</td><td class="num">${sr}</td></tr>`;
+        }).join('');
+
+        const bowlRows = Object.values(bowlMap || {}).map(bw => {
+          const eco = bw.balls > 0 ? (bw.runs / (bw.balls / 6)).toFixed(1) : '0.0';
+          return `<tr><td>${bw.name}</td><td class="num">${formatOvers(bw.balls)}</td><td class="num">${bw.maidens || 0}</td><td class="num">${bw.runs}</td><td class="num">${bw.wickets}</td><td class="num">${eco}</td></tr>`;
+        }).join('');
+
+        const rr = balls > 0 ? (runs / (balls / 6)).toFixed(1) : '0.0';
+        const fowStr = (fowList || []).map(f => `${f.runs}/${f.wicketNo} (${f.batter}, ${f.over})`).join(' • ');
+
+        body.innerHTML =
+          '<div class="stumps-pill-switch">' +
+            `<button class="stumps-pill-opt ${isInn1 ? 'active' : ''}" onclick="scSelectedInn=1; renderMatchCenterTab();">${m.t1Name}</button>` +
+            `<button class="stumps-pill-opt ${!isInn1 ? 'active' : ''}" onclick="scSelectedInn=2; renderMatchCenterTab();">${m.t2Name}</button>` +
+          '</div>' +
+          '<table class="stumps-table">' +
+            '<thead><tr><th>Batsman</th><th class="num">R</th><th class="num">B</th><th class="num">4s</th><th class="num">6s</th><th class="num">SR</th></tr></thead>' +
+            `<tbody>${batRows || '<tr><td colspan="6" style="color:#6b7280;">Innings not started</td></tr>'}</tbody>` +
+          '</table>' +
+          '<div style="padding:10px 14px; border-bottom:1px solid #e5e7eb; font-size:12px;">' +
+            `<div style="display:flex; justify-content:space-between; font-weight:800; color:#0d9488;"><span>Total</span><span>${runs}/${wkts}</span><span>Overs &nbsp; ${formatOvers(balls)}</span><span>Run Rate &nbsp; ${rr}</span></div>` +
+            (yetToBat.length ? `<div style="margin-top:8px; color:#374151; font-size:11.5px;"><strong>Yet To Bat</strong> - ${yetToBat.join(', ')}</div>` : '') +
+          '</div>' +
+          '<table class="stumps-table">' +
+            '<thead><tr><th>Bowler</th><th class="num">O</th><th class="num">M</th><th class="num">R</th><th class="num">W</th><th class="num">Eco</th></tr></thead>' +
+            `<tbody>${bowlRows || '<tr><td colspan="6" style="color:#6b7280;">No bowling data</td></tr>'}</tbody>` +
+          '</table>' +
+          (fowStr ? `<div style="padding:12px 14px; font-size:12px;"><div style="color:#0d9488; font-weight:800; margin-bottom:4px;">Fall of wickets</div><div style="color:#374151; line-height:1.5;">${fowStr}</div></div>` : '');
       }
       else if (activeMcTab === 'stats') {
         const div = sData.divisions?.[activeDivKey] || {};
-        const wormSvg = buildWormGraphSvg(m.inn1Worm, m.inn2Worm, m.t1Name, m.t2Name, div.overs || 8);
+        body.innerHTML = buildWormGraphSvg(m.inn1Worm, m.inn2Worm, m.t1Name, m.t2Name, div.overs || 8);
+      }
 
-        const fow1Html = (m.inn1Fow || []).map(f => `<div>• <strong>${f.runs}/${f.wicketNo}</strong> — ${f.batter} (${f.over} ov)</div>`).join('') || '<div style="color:#64748b;">No wickets fell</div>';
-        const fow2Html = (m.inn2Fow || []).map(f => `<div>• <strong>${f.runs}/${f.wicketNo}</strong> — ${f.batter} (${f.over} ov)</div>`).join('') || '<div style="color:#64748b;">No wickets fell</div>';
+      else if (activeMcTab === 'superstars') {
+        let stars = computeStumpsSuperstars(m);
+        if (starsFilterTeam === 't1') stars = stars.filter(s => s.teamIdx === 1);
+        if (starsFilterTeam === 't2') stars = stars.filter(s => s.teamIdx === 2);
 
-        body.innerHTML = `
-          <h4 style="font-size:13px; color:#facc15; margin-bottom:6px;">📈 Worm Graph (Overs vs Runs)</h4>
-          ${wormSvg}
-          <h4 style="font-size:13px; color:#38bdf8; margin:10px 0 6px 0;">📉 Fall of Wickets</h4>
-          <div class="grid-2-tight">
-            <div class="stat-tile"><div class="stat-tile-lbl">${m.t1Name}</div><div style="font-size:11px; margin-top:4px; line-height:1.5;">${fow1Html}</div></div>
-            <div class="stat-tile"><div class="stat-tile-lbl">${m.t2Name}</div><div style="font-size:11px; margin-top:4px; line-height:1.5;">${fow2Html}</div></div>
-          </div>
-        `;
-      } else if (activeMcTab === 'superstars') {
-        const stars = computeStumpsSuperstars(m);
-        const rows = stars.map((s, idx) => `
-          <tr>
-            <td style="color:${idx === 0 ? '#facc15' : '#94a3b8'};">${idx === 0 ? '👑 1' : idx + 1}</td>
-            <td><div>${s.name}</div><div style="font-size:10px; color:#94a3b8;">${s.team} • ${s.notes.join(', ')}</div></td>
-            <td class="num" style="color:#facc15; font-size:14px;">${s.pts} pts</td>
-          </tr>
-        `).join('');
+        const jerseySvg = (color) =>
+          '<svg width="56" height="58" viewBox="0 0 64 64">' +
+            `<path d="M16 10 L26 6 L38 6 L48 10 L60 22 L52 30 L46 24 L46 58 L18 58 L18 24 L12 30 L4 22 Z" fill="${color}" stroke="#ffffff" stroke-width="1.5"/>` +
+          '</svg>';
 
-        body.innerHTML = `
-          <p style="font-size:11px; color:#94a3b8; margin-bottom:8px;">STUMPS MVP Points System (Runs, Boundaries, Wickets, Maidens &amp; Fielding).</p>
-          <table>
-            <thead><tr><th>#</th><th>Superstar</th><th class="num">MVP Pts</th></tr></thead>
-            <tbody>${rows || '<tr><td colspan="3" style="color:#64748b;">No points recorded yet.</td></tr>'}</tbody>
-          </table>
-        `;
-      } else if (activeMcTab === 'overs') {
-        const renderOverList = (title, logs) => {
-          if (!logs || logs.length === 0) return `<div class="inn-badge"><span>${title}</span><span>No completed overs</span></div>`;
-          const items = logs.map(o => {
-            const pills = (o.balls || []).map(b => {
-              const cls = b === '4' ? 'four' : (b === '6' ? 'six' : (b === 'W' ? 'out' : ''));
-              return `<span class="b-pill ${cls}">${b}</span>`;
-            }).join('');
-            return `
-              <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:9px; margin-bottom:7px;">
-                <div style="font-size:12px; font-weight:800; color:#facc15;">${o.summary}</div>
-                <div class="over-balls">${pills}</div>
-              </div>
-            `;
+        const rowsChunks = [stars.slice(0, 1), stars.slice(1, 3), stars.slice(3, 6), stars.slice(6, 9)];
+        const pitchRowsHtml = rowsChunks.map(chunk => {
+          if (chunk.length === 0) return '';
+          const cards = chunk.map(p => {
+            const jColor = p.teamIdx === 1 ? '#b91c1c' : '#1d4ed8';
+            return '<div class="stumps-jersey-card">' +
+              `<span class="stumps-pts-badge">${p.pts.toFixed(1)} ★</span>` +
+              jerseySvg(jColor) +
+              `<div class="stumps-name-tag">${p.name}</div>` +
+            '</div>';
           }).join('');
-          return `<div class="inn-badge"><span>${title}</span><span>${logs.length} Overs</span></div>${items}`;
-        };
+          return `<div class="stumps-field-row">${cards}</div>`;
+        }).join('');
 
-        body.innerHTML = renderOverList(m.t1Name, m.inn1OverLogs) + renderOverList(m.t2Name, m.inn2OverLogs);
+        body.innerHTML =
+          '<div style="display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:10px 12px; background:#14532d;">' +
+            `<button style="padding:7px 4px; font-size:11px; background:${starsFilterTeam === 'all' ? '#4ade80' : '#052e16'}; color:${starsFilterTeam === 'all' ? '#052e16' : '#ffffff'};" onclick="starsFilterTeam='all'; renderMatchCenterTab();">All Players</button>` +
+            `<button style="padding:7px 4px; font-size:11px; background:${starsFilterTeam === 't1' ? '#ef4444' : '#052e16'}; color:#ffffff;" onclick="starsFilterTeam='t1'; renderMatchCenterTab();">${m.t1Name}</button>` +
+            `<button style="padding:7px 4px; font-size:11px; background:${starsFilterTeam === 't2' ? '#2563eb' : '#052e16'}; color:#ffffff;" onclick="starsFilterTeam='t2'; renderMatchCenterTab();">${m.t2Name}</button>` +
+          '</div>' +
+          '<div class="stumps-pitch-wrap">' +
+            '<div class="stumps-pitch-oval">' +
+              '<div class="stumps-pitch-strip"></div>' +
+              (pitchRowsHtml || '<p style="color:#ffffff; text-align:center; margin-top:180px; font-weight:700;">No Super Stars points recorded yet.</p>') +
+            '</div>' +
+          '</div>';
+      }
+
+      else if (activeMcTab === 'balls') {
+        const isInn1 = (ballsSelectedInn === 1);
+        const logs = [...(isInn1 ? (m.inn1OverLogs || []) : (m.inn2OverLogs || []))].reverse();
+
+        const oversHtml = logs.map(o => {
+          const pills = (o.balls || []).map(b => {
+            const cls = b === '4' ? 'four' : (b === '6' ? 'six' : (b === 'W' ? 'out' : ''));
+            return `<span class="stumps-ball ${cls}">${b}</span>`;
+          }).join('');
+
+          const ballRows = [...(o.balls || [])].reverse().map((b, idx) => {
+            const ballNum = (o.balls.length - idx);
+            const overLabel = `${o.over - 1}.${ballNum}`;
+            const bClass = b === 'W' ? 'out' : 'outline';
+            const desc = b === 'W' ? 'Wicket!' : (b === '•' || b === '0' ? 'Dot ball' : (b === '4' ? 'FOUR runs!' : (b === '6' ? 'SIX runs!' : `${b} run(s)`)));
+            return '<div style="display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid #f3f4f6;">' +
+              `<span style="font-size:12px; font-weight:700; color:#374151; width:26px;">${overLabel}</span>` +
+              `<span class="stumps-ball ${bClass}">${b}</span>` +
+              `<div><div style="font-size:12.5px; font-weight:700; color:#111827;">${o.bowler}</div><div style="font-size:11.5px; color:#6b7280;">${desc}</div></div>` +
+            '</div>';
+          }).join('');
+
+          return '<div class="stumps-over-card" style="margin-top:10px;">' +
+              `<div class="stumps-ball-row">${pills}</div>` +
+              `<div class="stumps-over-mid"><div>Bowler: <strong>${o.bowler}</strong></div><div>Score: <strong>${o.scoreAfter}</strong></div></div>` +
+              `<div class="stumps-over-foot"><span>Overs ${o.over}</span><span>Runs ${o.runs}</span><span>Score ${o.scoreAfter}</span></div>` +
+            '</div>' +
+            ballRows;
+        }).join('') || '<p style="text-align:center; color:#6b7280; padding:24px; font-size:13px;">No completed overs in this innings yet.</p>';
+
+        body.innerHTML =
+          '<div class="stumps-pill-switch">' +
+            `<button class="stumps-pill-opt ${isInn1 ? 'active' : ''}" onclick="ballsSelectedInn=1; renderMatchCenterTab();">1st Innings</button>` +
+            `<button class="stumps-pill-opt ${!isInn1 ? 'active' : ''}" onclick="ballsSelectedInn=2; renderMatchCenterTab();">2nd Innings</button>` +
+          '</div>' +
+          oversHtml;
       }
     }
 
@@ -1404,13 +1511,11 @@
       if (payload && payload.path === '/') {
         allPlayers = payload.data || {};
         updateAuthHeader();
-        renderCareerLeaderboards();
       } else if (payload && payload.path) {
         const key = payload.path.replace('/', '');
         if (payload.data) allPlayers[key] = payload.data;
         else delete allPlayers[key];
         updateAuthHeader();
-        renderCareerLeaderboards();
       }
     });
 
