@@ -1294,7 +1294,7 @@
     }
     function closeMvpSheet() { document.getElementById('mvp-sheet-modal').classList.add('hidden'); }
     function buildStatsChartsHtml(m, maxOvers) {
-      const w = 500, h = 210, padL = 36, padR = 14, padT = 18, padB = 26;
+      const w = 500, h = 215, padL = 36, padR = 14, padT = 18, padB = 26;
       const plotW = w - padL - padR, plotH = h - padT - padB;
       const worm1 = m.inn1Worm || [], worm2 = m.inn2Worm || [];
       const allPts = [...worm1, ...worm2];
@@ -1304,7 +1304,19 @@
       const toX = (ov) => padL + ((ov / totalOv) * plotW);
       const toY = (r) => padT + plotH - ((r / maxRuns) * plotH);
       const makePath = (pts) => pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${toX(p.over).toFixed(1)} ${toY(p.runs).toFixed(1)}`).join(' ');
-      const makeDots = (pts, color) => pts.map(p => `<circle cx="${toX(p.over).toFixed(1)}" cy="${toY(p.runs).toFixed(1)}" r="3.8" fill="${color}" />`).join('');
+      const makeDots = (pts, color) => pts.map(p => `<circle cx="${toX(p.over).toFixed(1)}" cy="${toY(p.runs).toFixed(1)}" r="3.2" fill="${color}" />`).join('');
+
+      const overStrToFloat = (ovStr) => {
+        const parts = String(ovStr || '0').split('.');
+        return (parseInt(parts[0]) || 0) + ((parseInt(parts[1]) || 0) / 6);
+      };
+
+      const makeFowMarkers = (fowList, strokeColor) => (fowList || []).map(f => {
+        const cx = toX(overStrToFloat(f.over)).toFixed(1);
+        const cy = toY(f.runs || 0).toFixed(1);
+        return `<circle cx="${cx}" cy="${cy}" r="6.5" fill="#ff2a6d" stroke="${strokeColor}" stroke-width="1.5" />` +
+               `<text x="${cx}" y="${Number(cy) + 3}" fill="#ffffff" font-size="7.5" font-weight="900" text-anchor="middle">W</text>`;
+      }).join('');
 
       let gridLines = '';
       for (let i = 0; i <= 4; i++) {
@@ -1323,6 +1335,14 @@
       const milestoneCols = milestones.map(o => `<th class="num" style="color:#00f5d4;">${o}</th>`).join('');
       const mRow1 = milestones.map(o => `<td class="num">${findAtOver(worm1, o)}</td>`).join('');
       const mRow2 = milestones.map(o => `<td class="num">${findAtOver(worm2, o)}</td>`).join('');
+
+      const fow1Items = (m.inn1Fow || []).map(f =>
+        `<div style="padding:3px 0; border-bottom:1px solid #1e293b;">• <strong style="color:#ff2a6d;">${f.runs}/${f.wicketNo}</strong> (${f.over} ov) — ${f.batter}</div>`
+      ).join('') || '<div style="color:#64748b;">No wickets fell</div>';
+
+      const fow2Items = (m.inn2Fow || []).map(f =>
+        `<div style="padding:3px 0; border-bottom:1px solid #1e293b;">• <strong style="color:#ff2a6d;">${f.runs}/${f.wicketNo}</strong> (${f.over} ov) — ${f.batter}</div>`
+      ).join('') || '<div style="color:#64748b;">No wickets fell</div>';
 
       const logs1 = m.inn1OverLogs || [], logs2 = m.inn2OverLogs || [];
       const ovCount = Math.max(logs1.length, logs2.length, 1);
@@ -1363,26 +1383,35 @@
 
       return (
         '<div style="background:#0c101d; border:1px solid #1e293b; border-radius:14px; overflow:hidden; margin:12px;">' +
-          '<div style="background:#05070d; padding:10px 14px; font-size:14px; font-weight:800; border-bottom:1px solid #1e293b;">Run Comparison</div>' +
+          '<div style="background:#05070d; padding:10px 14px; font-size:14px; font-weight:800; border-bottom:1px solid #1e293b; display:flex; justify-content:space-between;"><span>Run Comparison</span><span style="font-size:11px; color:#ff2a6d;">● W = Wicket</span></div>' +
           '<div style="padding:12px;">' +
             `<svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;">` +
               gridLines +
               `<path d="${makePath(worm1)}" fill="none" stroke="#00bbf9" stroke-width="2.5" />` +
-              `<path d="${makePath(worm2)}" fill="none" stroke="#ff2a6d" stroke-width="2.5" />` +
+              `<path d="${makePath(worm2)}" fill="none" stroke="#facc15" stroke-width="2.5" />` +
               makeDots(worm1, '#00bbf9') +
-              makeDots(worm2, '#ff2a6d') +
+              makeDots(worm2, '#facc15') +
+              makeFowMarkers(m.inn1Fow, '#00bbf9') +
+              makeFowMarkers(m.inn2Fow, '#facc15') +
               `<text x="${padL}" y="${h - 4}" fill="#94a3b8" font-size="10">0</text>` +
               `<text x="${w - padR}" y="${h - 4}" fill="#94a3b8" font-size="10" text-anchor="end">${totalOv}</text>` +
             '</svg>' +
             '<div style="background:#05070d; border:1px solid #1e293b; border-radius:10px; padding:8px; margin-top:10px;">' +
               '<table><thead><tr><th>Ov</th>' + milestoneCols + '</tr></thead><tbody>' +
                 `<tr><td><span style="display:inline-block; width:12px; height:4px; background:#00bbf9; margin-right:6px;"></span></td>${mRow1}</tr>` +
-                `<tr><td><span style="display:inline-block; width:12px; height:4px; background:#ff2a6d; margin-right:6px;"></span></td>${mRow2}</tr>` +
+                `<tr><td><span style="display:inline-block; width:12px; height:4px; background:#facc15; margin-right:6px;"></span></td>${mRow2}</tr>` +
               '</tbody></table>' +
             '</div>' +
             '<div style="text-align:right; font-size:11px; font-weight:800; margin-top:8px;">' +
               `<div style="color:#00bbf9;">${m.t1Name} ■</div>` +
-              `<div style="color:#ff2a6d;">${m.t2Name} ■</div>` +
+              `<div style="color:#facc15;">${m.t2Name} ■</div>` +
+            '</div>' +
+            '<div style="margin-top:10px; border-top:1px solid #1e293b; padding-top:10px;">' +
+              '<div style="font-size:12px; font-weight:800; color:#00f5d4; margin-bottom:6px;">Fall of Wickets (Over &amp; Score)</div>' +
+              '<div class="grid-2-tight">' +
+                `<div style="background:#05070d; border:1px solid #1e293b; border-radius:10px; padding:8px; font-size:11px;"><div style="color:#00bbf9; font-weight:800; margin-bottom:4px;">${m.t1Name}</div>${fow1Items}</div>` +
+                `<div style="background:#05070d; border:1px solid #1e293b; border-radius:10px; padding:8px; font-size:11px;"><div style="color:#facc15; font-weight:800; margin-bottom:4px;">${m.t2Name}</div>${fow2Items}</div>` +
+              '</div>' +
             '</div>' +
           '</div>' +
         '</div>' +
@@ -1414,6 +1443,32 @@
         '</div>'
       );
     }
+    function formatStumpsDismissal(b, logs) {
+      if (!b.out) return 'not out';
+      const raw = (b.howOut || 'out').trim();
+      const overWithW = (logs || []).find(o => (o.balls || []).includes('W'));
+      const bowlerName = overWithW ? overWithW.bowler : '';
+
+      if (raw.toLowerCase().startsWith('caught by ')) {
+        const fielder = raw.substring(10).trim();
+        return bowlerName ? `c ${fielder} b ${bowlerName}` : `c ${fielder}`;
+      }
+      if (raw.toLowerCase().startsWith('stumped by ')) {
+        const keeper = raw.substring(11).trim();
+        return bowlerName ? `st ${keeper} b ${bowlerName}` : `st ${keeper}`;
+      }
+      if (raw.toLowerCase() === 'bowled') {
+        return bowlerName ? `b ${bowlerName}` : 'bowled';
+      }
+      if (raw.toLowerCase() === 'hit wicket') {
+        return bowlerName ? `hit wicket b ${bowlerName}` : 'hit wicket';
+      }
+      if (raw.toLowerCase() === 'run out') {
+        return 'run out';
+      }
+      return raw;
+    }
+
     function renderMatchCenterTab() {
       const m = activeMatchModalContext;
       const body = document.getElementById('mc-body');
@@ -1491,8 +1546,8 @@
 
       else if (activeMcTab === 'summary') {
         const buildTop3SideBySide = (batMap, bowlMap) => {
-          const bats = Object.values(batMap || {}).sort((a, b) => b.runs - a.runs).slice(0, 3);
-          const bowls = Object.values(bowlMap || {}).sort((a, b) => (b.wickets - a.wickets) || (a.runs - b.runs)).slice(0, 3);
+          const bats = Object.values(batMap || {}).filter(b => (b.balls || 0) > 0 || b.out).sort((a, b) => b.runs - a.runs).slice(0, 3);
+          const bowls = Object.values(bowlMap || {}).filter(bw => (bw.balls || 0) > 0 || (bw.wickets || 0) > 0).sort((a, b) => (b.wickets - a.wickets) || (a.runs - b.runs)).slice(0, 3);
           const batCol = bats.map(b => `<div class="stumps-sum-row"><span>${b.name}</span><span>${b.runs}${!b.out ? '*' : ''}(${b.balls})</span></div>`).join('');
           const bowlCol = bowls.map(bw => `<div class="stumps-sum-row"><span>${bw.name}</span><span>${bw.wickets}-${bw.runs}</span></div>`).join('');
           return `<div class="stumps-sum-grid"><div>${batCol}</div><div>${bowlCol}</div></div>`;
@@ -1532,35 +1587,49 @@
         const runs = isInn1 ? m.inn1Runs : (m.inn2Runs || 0);
         const wkts = isInn1 ? m.inn1Wickets : (m.inn2Wickets || 0);
         const balls = isInn1 ? m.inn1Balls : (m.inn2Balls || 0);
-        const fowList = isInn1 ? m.inn1Fow : m.inn2Fow;
+        const fowList = isInn1 ? (m.inn1Fow || []) : (m.inn2Fow || []);
         const partList = isInn1 ? (m.inn1Partnerships || []) : (m.inn2Partnerships || []);
         const logs = isInn1 ? (m.inn1OverLogs || []) : (m.inn2OverLogs || []);
         const squadPlayers = isInn1 ? m.t1Players : m.t2Players;
 
+        // Calculate Extras & Per-Bowler 0s, 4s, 6s, Wd, NB from over logs
         let wides = 0, noballs = 0;
-        logs.forEach(o => (o.balls || []).forEach(b => {
-          if (b === 'WD') wides++;
-          if (b === 'NB') noballs++;
-        }));
+        const bowlerExtraStats = {};
+        logs.forEach(o => {
+          const bName = o.bowler || '';
+          if (!bowlerExtraStats[bName]) bowlerExtraStats[bName] = { dots: 0, fours: 0, sixes: 0, wd: 0, nb: 0 };
+          (o.balls || []).forEach(b => {
+            if (b === 'WD') { wides++; bowlerExtraStats[bName].wd++; }
+            else if (b === 'NB') { noballs++; bowlerExtraStats[bName].nb++; }
+            else if (b === '•' || b === '0') bowlerExtraStats[bName].dots++;
+            else if (b === '4') bowlerExtraStats[bName].fours++;
+            else if (b === '6') bowlerExtraStats[bName].sixes++;
+          });
+        });
         const totalExtras = wides + noballs;
 
-        const battedNames = new Set(Object.keys(batMap || {}));
+        // ONLY show batters who actually batted (balls > 0 or out)
+        const activeBatters = Object.values(batMap || {}).filter(b => (b.balls || 0) > 0 || b.out || (b.runs || 0) > 0);
+        const battedNames = new Set(activeBatters.map(b => b.name));
         const yetToBat = (squadPlayers || []).map(p => p.name).filter(n => !battedNames.has(n));
 
-        const batRows = Object.values(batMap || {}).map(b => {
+        const batRows = activeBatters.map(b => {
           const sr = b.balls > 0 ? ((b.runs / b.balls) * 100).toFixed(1) : '0.0';
-          const status = b.out ? (b.howOut || 'out') : 'not out';
+          const status = formatStumpsDismissal(b, logs);
           return `<tr><td>${b.name}<span class="stumps-dismissal">${status}</span></td><td class="num">${b.runs}</td><td class="num">${b.balls}</td><td class="num">${b.fours || 0}</td><td class="num">${b.sixes || 0}</td><td class="num">${sr}</td></tr>`;
         }).join('');
 
-        const bowlRows = Object.values(bowlMap || {}).map(bw => {
+        // ONLY show bowlers who actually bowled (balls > 0 or runs > 0 or wickets > 0)
+        const activeBowlers = Object.values(bowlMap || {}).filter(bw => (bw.balls || 0) > 0 || (bw.runs || 0) > 0 || (bw.wickets || 0) > 0);
+        const bowlRows = activeBowlers.map(bw => {
           const eco = bw.balls > 0 ? (bw.runs / (bw.balls / 6)).toFixed(1) : '0.0';
-          return `<tr><td>${bw.name}</td><td class="num">${formatOvers(bw.balls)}</td><td class="num">${bw.maidens || 0}</td><td class="num">${bw.runs}</td><td class="num">${bw.wickets}</td><td class="num">${eco}</td></tr>`;
+          const ex = bowlerExtraStats[bw.name] || { dots: 0, fours: 0, sixes: 0, wd: 0, nb: 0 };
+          return `<tr><td>${bw.name}</td><td class="num">${formatOvers(bw.balls)}</td><td class="num">${bw.maidens || 0}</td><td class="num">${bw.runs}</td><td class="num">${bw.wickets}</td><td class="num">${eco}</td><td class="num">${ex.dots}</td><td class="num">${ex.fours}</td><td class="num">${ex.sixes}</td><td class="num">${ex.wd}</td><td class="num">${ex.nb}</td></tr>`;
         }).join('');
 
         const rr = balls > 0 ? (runs / (balls / 6)).toFixed(1) : '0.0';
 
-        const fowRowsHtml = (fowList || []).map(f =>
+        const fowRowsHtml = fowList.map(f =>
           `<tr><td style="width:28px; color:#94a3b8;">${f.wicketNo}</td><td>${f.batter}</td><td class="num">${f.runs} (${f.over})</td></tr>`
         ).join('');
 
@@ -1586,17 +1655,14 @@
             `<div style="font-size:11px; color:#94a3b8; margin-top:4px;">WD ${wides} | NB ${noballs}</div>` +
             (yetToBat.length ? `<div style="margin-top:6px; color:#cbd5e1; font-size:11.5px;"><strong>Yet To Bat</strong> - ${yetToBat.join(', ')}</div>` : '') +
           '</div>' +
-          '<table class="stumps-table">' +
-            '<thead><tr><th>Bowler</th><th class="num">O</th><th class="num">M</th><th class="num">R</th><th class="num">W</th><th class="num">Eco</th></tr></thead>' +
-            `<tbody>${bowlRows || '<tr><td colspan="6" style="color:#94a3b8;">No bowling data</td></tr>'}</tbody></table>` +
+          '<div style="overflow-x:auto;">' +
+            '<table class="stumps-table" style="min-width:460px;">' +
+              '<thead><tr><th>Bowler</th><th class="num">O</th><th class="num">M</th><th class="num">R</th><th class="num">W</th><th class="num">Eco</th><th class="num">0s</th><th class="num">4s</th><th class="num">6s</th><th class="num">Wd</th><th class="num">NB</th></tr></thead>' +
+              `<tbody>${bowlRows || '<tr><td colspan="11" style="color:#94a3b8;">No bowling data</td></tr>'}</tbody></table>` +
+          '</div>' +
           (fowRowsHtml ? `<div style="padding:12px 14px 4px 14px; color:#00f5d4; font-size:13px; font-weight:800;">Fall of wickets</div><table class="stumps-table"><tbody>${fowRowsHtml}</tbody></table>` : '') +
           (partRowsHtml ? `<div style="padding:12px 14px 4px 14px; color:#00f5d4; font-size:13px; font-weight:800;">Partnership</div>${partRowsHtml}` : '');
       }
-      else if (activeMcTab === 'stats') {
-        const div = sData.divisions?.[activeDivKey] || {};
-        body.innerHTML = buildStatsChartsHtml(m, div.overs || 8);
-      }
-
       else if (activeMcTab === 'superstars') {
         cachedSuperstars = computeStumpsSuperstars(m);
         let filtered = cachedSuperstars.map((s, origIdx) => ({ ...s, origIdx }));
@@ -1643,18 +1709,59 @@
         const oversHtml = logs.map(o => {
           const pills = (o.balls || []).map(b => {
             const cls = b === '4' ? 'four' : (b === '6' ? 'six' : (b === 'W' ? 'out' : ''));
-            return `<span class="stumps-ball ${cls}">${b}</span>`;
+            return `<span class="stumps-ball ${cls}">${b === '•' ? '0' : b}</span>`;
           }).join('');
 
-          const ballRows = [...(o.balls || [])].reverse().map((b, idx) => {
-            const ballNum = (o.balls.length - idx);
-            const overLabel = `${o.over - 1}.${ballNum}`;
-            const bClass = b === 'W' ? 'out' : 'outline';
-            const desc = b === 'W' ? 'Wicket!' : (b === '•' || b === '0' ? 'Dot ball' : (b === '4' ? 'FOUR runs!' : (b === '6' ? 'SIX runs!' : `${b} run(s)`)));
-            return '<div style="display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid #1e293b;">' +
-              `<span style="font-size:12px; font-weight:700; color:#94a3b8; width:26px;">${overLabel}</span>` +
-              `<span class="stumps-ball ${bClass}">${b}</span>` +
-              `<div><div style="font-size:12.5px; font-weight:700; color:#f8fafc;">${o.bowler}</div><div style="font-size:11.5px; color:#94a3b8;">${desc}</div></div>` +
+          let legalCounter = (o.balls || []).filter(b => b !== 'WD' && b !== 'NB').length;
+          const ballRows = [...(o.balls || [])].reverse().map(b => {
+            const isExtra = (b === 'WD' || b === 'NB');
+            const ballDigit = Math.max(1, legalCounter);
+            if (!isExtra) legalCounter--;
+            const overLabel = `${o.over - 1}.${ballDigit}`;
+
+            let pillStyle = 'background:#05070d; color:#00f5d4; border:1.5px solid #00f5d4;';
+            let rowBg = '';
+            let desc = 'Dot ball.';
+            let descColor = '#94a3b8';
+
+            if (b === 'W') {
+              pillStyle = 'background:#ff2a6d; color:#ffffff; border:1.5px solid #ff2a6d; box-shadow:0 0 12px rgba(255,42,109,0.65);';
+              rowBg = 'background:rgba(255, 42, 109, 0.09);';
+              desc = "It's a wicket!";
+              descColor = '#ff2a6d';
+            } else if (b === '4') {
+              pillStyle = 'background:#00bbf9; color:#05070d; border:1.5px solid #00bbf9; box-shadow:0 0 12px rgba(0,187,249,0.65);';
+              rowBg = 'background:rgba(0, 187, 249, 0.09);';
+              desc = 'Cracking shot! Four runs.';
+              descColor = '#00bbf9';
+            } else if (b === '6') {
+              pillStyle = 'background:#c084fc; color:#05070d; border:1.5px solid #c084fc; box-shadow:0 0 12px rgba(192,132,252,0.65);';
+              rowBg = 'background:rgba(192, 132, 252, 0.09);';
+              desc = "Huge. It's a six.";
+              descColor = '#c084fc';
+            } else if (b === '1') {
+              desc = 'Single run.';
+            } else if (b === '2') {
+              desc = 'Two runs.';
+            } else if (b === '3') {
+              desc = 'Three runs.';
+            } else if (b === 'WD') {
+              desc = 'Wide';
+              descColor = '#facc15';
+            } else if (b === 'NB') {
+              desc = 'No ball';
+              descColor = '#facc15';
+            }
+
+            const dispVal = (b === '•') ? '0' : (b === 'WD' ? 'Wd' : (b === 'NB' ? 'Nb' : b));
+
+            return `<div style="display:flex; align-items:center; gap:12px; padding:11px 16px; border-bottom:1px solid #1e293b; ${rowBg}">` +
+              `<span style="font-size:12px; font-weight:700; color:#94a3b8; width:28px;">${overLabel}</span>` +
+              `<span class="stumps-ball" style="${pillStyle}">${dispVal}</span>` +
+              '<div>' +
+                `<div style="font-size:12.5px; font-weight:700; color:#f8fafc;">${o.bowler}</div>` +
+                `<div style="font-size:11.5px; font-weight:600; color:${descColor};">${desc}</div>` +
+              '</div>' +
             '</div>';
           }).join('');
 
