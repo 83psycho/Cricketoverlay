@@ -99,8 +99,8 @@
 
     /* STUMPS Tables */
     .stumps-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 8px; }
-    .stumps-table th { color: #00f5d4; font-size: 12px; font-weight: 700; text-transform: none; padding: 8px 12px; border-bottom: 1px solid #1e293b; }
-    .stumps-table td { color: #f8fafc; font-weight: 600; padding: 9px 12px; border-bottom: 1px solid #111827; }
+    .stumps-table th { color: #00f5d4; font-size: 12px; font-weight: 700; text-transform: none; padding: 8px 10px; border-bottom: 1px solid #1e293b; }
+    .stumps-table td { color: #f8fafc; font-weight: 600; padding: 9px 10px; border-bottom: 1px solid #111827; }
     .stumps-table td.num, .stumps-table th.num { text-align: right; }
     .stumps-dismissal { display: block; font-size: 11px; color: #94a3b8; font-style: italic; font-weight: 400; margin-top: 2px; }
 
@@ -129,11 +129,11 @@
     .stumps-sum-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; font-size: 12px; color: #f8fafc; }
     .stumps-sum-row { display: flex; justify-content: space-between; padding: 3px 0; font-weight: 600; }
 
-    /* Partnership Ring Visual (Screenshot 5) */
+    /* Partnership Ring Visual */
     .part-row { display: grid; grid-template-columns: 1fr 84px 1fr; align-items: center; padding: 10px 14px; border-bottom: 1px solid #1e293b; font-size: 12px; }
     .part-ring { width: 42px; height: 42px; border-radius: 50%; border: 2px solid #00f5d4; color: #00f5d4; font-weight: 800; font-size: 13px; display: flex; align-items: center; justify-content: center; margin: 0 auto 3px auto; box-shadow: 0 0 10px rgba(0, 245, 212, 0.25); }
 
-    /* Super Stars Neon Cricket Pitch & Bottom Sheet (Screenshot 1) */
+    /* Super Stars Neon Cricket Pitch & Bottom Sheet */
     .stumps-pitch-wrap { background: radial-gradient(circle at center, #0d2b1d 0%, #06170f 75%, #030a07 100%); min-height: 500px; padding: 12px; position: relative; overflow: hidden; }
     .stumps-pitch-oval { border: 2px solid rgba(57, 255, 20, 0.45); border-radius: 140px; padding: 18px 8px; position: relative; min-height: 460px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: inset 0 0 30px rgba(57, 255, 20, 0.12); }
     .stumps-pitch-strip { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 42px; height: 110px; background: rgba(250, 204, 21, 0.16); border: 1px solid rgba(250, 204, 21, 0.35); border-radius: 4px; pointer-events: none; }
@@ -1293,6 +1293,7 @@
       document.getElementById('mvp-sheet-modal').classList.remove('hidden');
     }
     function closeMvpSheet() { document.getElementById('mvp-sheet-modal').classList.add('hidden'); }
+
     function buildStatsChartsHtml(m, maxOvers) {
       const w = 500, h = 215, padL = 36, padR = 14, padT = 18, padB = 26;
       const plotW = w - padL - padR, plotH = h - padT - padB;
@@ -1592,7 +1593,6 @@
         const logs = isInn1 ? (m.inn1OverLogs || []) : (m.inn2OverLogs || []);
         const squadPlayers = isInn1 ? m.t1Players : m.t2Players;
 
-        // Calculate Extras & Per-Bowler 0s, 4s, 6s, Wd, NB from over logs
         let wides = 0, noballs = 0;
         const bowlerExtraStats = {};
         logs.forEach(o => {
@@ -1608,7 +1608,6 @@
         });
         const totalExtras = wides + noballs;
 
-        // ONLY show batters who actually batted (balls > 0 or out)
         const activeBatters = Object.values(batMap || {}).filter(b => (b.balls || 0) > 0 || b.out || (b.runs || 0) > 0);
         const battedNames = new Set(activeBatters.map(b => b.name));
         const yetToBat = (squadPlayers || []).map(p => p.name).filter(n => !battedNames.has(n));
@@ -1619,7 +1618,6 @@
           return `<tr><td>${b.name}<span class="stumps-dismissal">${status}</span></td><td class="num">${b.runs}</td><td class="num">${b.balls}</td><td class="num">${b.fours || 0}</td><td class="num">${b.sixes || 0}</td><td class="num">${sr}</td></tr>`;
         }).join('');
 
-        // ONLY show bowlers who actually bowled (balls > 0 or runs > 0 or wickets > 0)
         const activeBowlers = Object.values(bowlMap || {}).filter(bw => (bw.balls || 0) > 0 || (bw.runs || 0) > 0 || (bw.wickets || 0) > 0);
         const bowlRows = activeBowlers.map(bw => {
           const eco = bw.balls > 0 ? (bw.runs / (bw.balls / 6)).toFixed(1) : '0.0';
@@ -1663,6 +1661,11 @@
           (fowRowsHtml ? `<div style="padding:12px 14px 4px 14px; color:#00f5d4; font-size:13px; font-weight:800;">Fall of wickets</div><table class="stumps-table"><tbody>${fowRowsHtml}</tbody></table>` : '') +
           (partRowsHtml ? `<div style="padding:12px 14px 4px 14px; color:#00f5d4; font-size:13px; font-weight:800;">Partnership</div>${partRowsHtml}` : '');
       }
+      else if (activeMcTab === 'stats') {
+        const div = sData.divisions?.[activeDivKey] || {};
+        body.innerHTML = buildStatsChartsHtml(m, div.overs || 8);
+      }
+
       else if (activeMcTab === 'superstars') {
         cachedSuperstars = computeStumpsSuperstars(m);
         let filtered = cachedSuperstars.map((s, origIdx) => ({ ...s, origIdx }));
