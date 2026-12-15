@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=1920, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>STUMPS Broadcast Overlay — Black &amp; Neon TV Edition</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
     html, body {
-      width: 1920px;
-      height: 1080px;
+      width: 100vw;
+      height: 100vh;
       background: transparent !important;
       overflow: hidden;
       color: #f8fafc;
@@ -16,16 +16,57 @@
     .hidden { display: none !important; }
 
     /* ============================================================ */
-    /* 1. CLASSIC TV BROADCAST LOWER-THIRD SCOREBUG (BLACK & NEON)  */
+    /* SETUP & PREVIEW BAR (HIDDEN AUTOMATICALLY WHEN ?code= IS SET)*/
+    /* ============================================================ */
+    .setup-bar {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0c101d;
+      border: 1.5px solid #00f5d4;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      z-index: 90;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
+      max-width: 95vw;
+    }
+    .setup-bar input, .setup-bar select {
+      background: #05070d;
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .setup-bar button {
+      background: #00f5d4;
+      color: #05070d;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* ============================================================ */
+    /* 1. RESPONSIVE TV BROADCAST SCOREBUG (BLACK & NEON)           */
     /* ============================================================ */
     .tv-scorebug-wrap {
       position: fixed;
-      bottom: 34px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%);
-      width: 1680px;
-      height: 92px;
+      width: min(94vw, 1520px);
+      min-height: 78px;
       display: flex;
+      flex-wrap: wrap;
       align-items: stretch;
       background: linear-gradient(180deg, #0c1120 0%, #05070d 100%);
       border: 1.5px solid #00f5d4;
@@ -33,148 +74,121 @@
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85), 0 0 24px rgba(0, 245, 212, 0.25);
       overflow: hidden;
       z-index: 20;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
     }
 
     .sb-team-box {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 0 22px;
+      gap: 12px;
+      padding: 10px 18px;
       background: linear-gradient(135deg, rgba(0, 245, 212, 0.16), rgba(5, 7, 13, 0.95));
       border-right: 1px solid #1e293b;
-      min-width: 390px;
+      flex: 1 1 260px;
     }
     .sb-logo {
-      width: 58px;
-      height: 58px;
+      width: 48px;
+      height: 48px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #00f5d4;
       background: #0f172a;
-      box-shadow: 0 0 14px rgba(0, 245, 212, 0.35);
+      flex-shrink: 0;
     }
     .sb-team-name {
-      font-size: 16px;
+      font-size: 13px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       color: #cbd5e1;
     }
-    .sb-score-row {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-      margin-top: 2px;
-    }
+    .sb-score-row { display: flex; align-items: baseline; gap: 8px; margin-top: 2px; }
     .sb-main-score {
-      font-size: 38px;
+      font-size: clamp(24px, 2.4vw, 34px);
       font-weight: 900;
       color: #00f5d4;
       line-height: 1;
-      text-shadow: 0 0 16px rgba(0, 245, 212, 0.5);
+      text-shadow: 0 0 14px rgba(0, 245, 212, 0.45);
     }
-    .sb-overs {
-      font-size: 18px;
-      font-weight: 800;
-      color: #facc15;
-    }
+    .sb-overs { font-size: 14px; font-weight: 800; color: #facc15; }
 
-    /* Center Batters & Bowler Panels */
     .sb-batters {
-      flex: 1;
+      flex: 1.3 1 250px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 0 24px;
+      padding: 8px 18px;
       border-right: 1px solid #1e293b;
-      gap: 6px;
+      gap: 4px;
     }
-    .sb-bat-line {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 19px;
-      font-weight: 800;
-    }
+    .sb-bat-line { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 800; }
     .sb-bat-line.striker { color: #ffffff; }
     .sb-bat-line.non-striker { color: #94a3b8; font-weight: 700; }
-    .sb-bat-runs { color: #facc15; font-size: 21px; font-weight: 900; }
-    .sb-bat-balls { color: #94a3b8; font-size: 15px; margin-left: 4px; }
+    .sb-bat-runs { color: #facc15; font-size: 17px; font-weight: 900; }
+    .sb-bat-balls { color: #94a3b8; font-size: 13px; margin-left: 3px; }
 
     .sb-bowler {
-      min-width: 390px;
+      flex: 1.2 1 250px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 0 22px;
+      padding: 8px 18px;
       border-right: 1px solid #1e293b;
-      gap: 7px;
+      gap: 5px;
     }
-    .sb-bowl-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 18px;
-      font-weight: 800;
-      color: #f8fafc;
-    }
+    .sb-bowl-top { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 800; color: #f8fafc; }
     .sb-bowl-fig { color: #00bbf9; font-weight: 900; }
-    .sb-balls-strip { display: flex; gap: 7px; align-items: center; }
+    .sb-balls-strip { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; }
     .sb-ball {
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       background: #1e293b;
       border: 1px solid #334155;
       color: #f8fafc;
-      font-size: 13px;
+      font-size: 11px;
       font-weight: 900;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
-    .sb-ball.four { background: #00bbf9; color: #05070d; border-color: #00bbf9; box-shadow: 0 0 10px #00bbf9; }
-    .sb-ball.six { background: #c084fc; color: #05070d; border-color: #c084fc; box-shadow: 0 0 10px #c084fc; }
-    .sb-ball.out { background: #ff2a6d; color: #ffffff; border-color: #ff2a6d; box-shadow: 0 0 10px #ff2a6d; }
+    .sb-ball.four { background: #00bbf9; color: #05070d; border-color: #00bbf9; box-shadow: 0 0 8px #00bbf9; }
+    .sb-ball.six { background: #c084fc; color: #05070d; border-color: #c084fc; box-shadow: 0 0 8px #c084fc; }
+    .sb-ball.out { background: #ff2a6d; color: #ffffff; border-color: #ff2a6d; box-shadow: 0 0 8px #ff2a6d; }
     .sb-ball.extra { background: #facc15; color: #05070d; border-color: #facc15; }
 
-    /* Right Wing: Equation / CRR / Opp Logo */
     .sb-equation {
-      min-width: 350px;
+      flex: 1 1 240px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 22px;
+      padding: 10px 18px;
       background: linear-gradient(225deg, rgba(0, 187, 249, 0.14), rgba(5, 7, 13, 0.95));
-      gap: 12px;
+      gap: 10px;
     }
-    .sb-eq-text { font-size: 16px; font-weight: 800; color: #39ff14; line-height: 1.35; }
-    .sb-eq-sub { font-size: 13px; color: #94a3b8; font-weight: 700; margin-top: 2px; }
+    .sb-eq-text { font-size: 14px; font-weight: 800; color: #39ff14; line-height: 1.3; }
+    .sb-eq-sub { font-size: 12px; color: #94a3b8; font-weight: 700; margin-top: 2px; }
 
     /* ============================================================ */
     /* 2. TV BROADCAST BOUNDARY & WICKET STINGER ANIMATIONS         */
     /* ============================================================ */
     .event-stinger {
       position: fixed;
-      bottom: 34px;
+      bottom: 24px;
       left: 50%;
       transform: translateX(-50%) scale(0.92);
-      width: 1680px;
-      height: 112px;
+      width: min(94vw, 1520px);
+      height: 96px;
       border-radius: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 28px;
+      gap: 20px;
       z-index: 40;
       opacity: 0;
       pointer-events: none;
       overflow: hidden;
     }
-    .event-stinger.active {
-      animation: stingerPop 3.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
+    .event-stinger.active { animation: stingerPop 3.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
     @keyframes stingerPop {
       0% { opacity: 0; transform: translateX(-50%) translateY(45px) scale(0.9); }
       12% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1.02); }
@@ -182,8 +196,6 @@
       85% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
       100% { opacity: 0; transform: translateX(-50%) translateY(30px) scale(0.96); }
     }
-
-    /* Light Sweep Beam Across Banner */
     .event-stinger::after {
       content: "";
       position: absolute;
@@ -195,42 +207,14 @@
       transform: skewX(-25deg);
       animation: beamSweep 1.3s ease-out 0.2s;
     }
-    @keyframes beamSweep {
-      0% { left: -40%; }
-      100% { left: 130%; }
-    }
+    @keyframes beamSweep { 0% { left: -40%; } 100% { left: 130%; } }
 
-    /* FOUR Stinger (Electric Cyan + Gold) */
-    .stinger-four {
-      background: linear-gradient(90deg, #05070d 0%, #0284c7 35%, #00bbf9 50%, #0284c7 65%, #05070d 100%);
-      border: 2.5px solid #00f5d4;
-      box-shadow: 0 0 45px rgba(0, 187, 249, 0.75);
-    }
-    .stinger-six {
-      background: linear-gradient(90deg, #05070d 0%, #6b21a8 30%, #c084fc 50%, #6b21a8 70%, #05070d 100%);
-      border: 2.5px solid #facc15;
-      box-shadow: 0 0 55px rgba(192, 132, 252, 0.85);
-    }
-    .stinger-wicket {
-      background: linear-gradient(90deg, #05070d 0%, #9f1239 30%, #ff2a6d 50%, #9f1239 70%, #05070d 100%);
-      border: 2.5px solid #ff2a6d;
-      box-shadow: 0 0 55px rgba(255, 42, 109, 0.85);
-    }
+    .stinger-four { background: linear-gradient(90deg, #05070d 0%, #0284c7 35%, #00bbf9 50%, #0284c7 65%, #05070d 100%); border: 2px solid #00f5d4; box-shadow: 0 0 40px rgba(0, 187, 249, 0.75); }
+    .stinger-six { background: linear-gradient(90deg, #05070d 0%, #6b21a8 30%, #c084fc 50%, #6b21a8 70%, #05070d 100%); border: 2px solid #facc15; box-shadow: 0 0 48px rgba(192, 132, 252, 0.85); }
+    .stinger-wicket { background: linear-gradient(90deg, #05070d 0%, #9f1239 30%, #ff2a6d 50%, #9f1239 70%, #05070d 100%); border: 2px solid #ff2a6d; box-shadow: 0 0 48px rgba(255, 42, 109, 0.85); }
 
-    .stinger-badge {
-      font-size: 56px;
-      font-weight: 950;
-      letter-spacing: 3px;
-      color: #ffffff;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
-    }
-    .stinger-sub {
-      font-size: 22px;
-      font-weight: 800;
-      color: #facc15;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
+    .stinger-badge { font-size: clamp(28px, 3.6vw, 48px); font-weight: 950; letter-spacing: 2px; color: #ffffff; }
+    .stinger-sub { font-size: clamp(13px, 1.4vw, 19px); font-weight: 800; color: #facc15; text-transform: uppercase; }
 
     /* ============================================================ */
     /* 3. CLASSIC TV INNINGS BREAK & FULL SCORECARD TRANSITION CARD */
@@ -243,9 +227,10 @@
       justify-content: center;
       z-index: 30;
       pointer-events: none;
+      padding: 16px;
     }
     .tv-broadcast-panel {
-      width: 1180px;
+      width: min(94vw, 980px);
       background: linear-gradient(180deg, #0d1324 0%, #05070d 100%);
       border: 2px solid #00f5d4;
       border-radius: 18px;
@@ -254,56 +239,46 @@
       animation: cardWipeIn 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
     @keyframes cardWipeIn {
-      0% { opacity: 0; transform: translateY(60px) scale(0.95); clip-path: inset(0 50% 0 50%); }
+      0% { opacity: 0; transform: translateY(50px) scale(0.95); clip-path: inset(0 50% 0 50%); }
       100% { opacity: 1; transform: translateY(0) scale(1); clip-path: inset(0 0 0 0); }
     }
-
     .tv-panel-header {
       background: linear-gradient(90deg, #00f5d4, #00bbf9);
       color: #05070d;
-      padding: 16px 26px;
+      padding: 14px 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-weight: 900;
-      font-size: 22px;
+      font-size: clamp(15px, 1.6vw, 20px);
       text-transform: uppercase;
-      letter-spacing: 0.8px;
     }
-    .tv-panel-body { padding: 22px 26px; }
-
-    .tv-sc-table { width: 100%; border-collapse: collapse; font-size: 17px; }
-    .tv-sc-table th {
-      text-align: left;
-      color: #00f5d4;
-      font-size: 14px;
-      text-transform: uppercase;
-      padding: 10px 12px;
-      border-bottom: 1.5px solid #1e293b;
-    }
-    .tv-sc-table td {
-      padding: 11px 12px;
-      border-bottom: 1px solid #111827;
-      font-weight: 700;
-      color: #f8fafc;
-    }
+    .tv-panel-body { padding: 18px 20px; }
+    .tv-sc-table { width: 100%; border-collapse: collapse; font-size: 15px; }
+    .tv-sc-table th { text-align: left; color: #00f5d4; font-size: 12px; text-transform: uppercase; padding: 8px 10px; border-bottom: 1.5px solid #1e293b; }
+    .tv-sc-table td { padding: 9px 10px; border-bottom: 1px solid #111827; font-weight: 700; color: #f8fafc; }
     .tv-sc-table td.num, .tv-sc-table th.num { text-align: right; }
-
-    .tv-row-anim {
-      opacity: 0;
-      animation: rowSlideIn 0.45s ease forwards;
-    }
-    @keyframes rowSlideIn {
-      from { opacity: 0; transform: translateX(-18px); }
-      to { opacity: 1; transform: translateX(0); }
-    }
   </style>
 </head>
 <body>
 
+  <!-- SETUP & PREVIEW BAR (SHOWN ONLY WHEN ?code= IS NOT IN URL) -->
+  <div id="setup-bar" class="setup-bar">
+    <span style="font-size:12px; font-weight:900; color:#00f5d4;">📺 OBS OVERLAY</span>
+    <input type="text" id="ov-code" placeholder="6-Char Code" maxlength="6" style="width:115px; text-transform:uppercase;" />
+    <select id="ov-div">
+      <option value="men">Men's</option>
+      <option value="women">Women's</option>
+      <option value="kids">Kids'</option>
+    </select>
+    <button onclick="connectOverlay()">Go Live</button>
+    <button style="background:#00bbf9;" onclick="triggerStinger('four', 'FOUR!', 'BATTER • CRACKING BOUNDARY', '⚡')">Test 4</button>
+    <button style="background:#c084fc;" onclick="triggerStinger('six', 'MAXIMUM • SIX!', 'BATTER • OUT OF THE GROUND', '🚀')">Test 6</button>
+    <button style="background:#ff2a6d; color:#fff;" onclick="triggerStinger('wicket', 'WICKET!', 'BATTER • BOWLED HIM!', '🔥')">Test W</button>
+  </div>
+
   <!-- 1. CLASSIC TV LOWER-THIRD SCOREBUG -->
   <div id="tv-scorebug" class="tv-scorebug-wrap hidden">
-    <!-- Batting Team Wing -->
     <div class="sb-team-box">
       <img id="sb-bat-logo" class="sb-logo" src="" alt="" />
       <div>
@@ -315,7 +290,6 @@
       </div>
     </div>
 
-    <!-- Batters Wing -->
     <div class="sb-batters">
       <div class="sb-bat-line striker">
         <span id="sb-s1-name">Batter 1 *</span>
@@ -327,7 +301,6 @@
       </div>
     </div>
 
-    <!-- Bowler & This Over Wing -->
     <div class="sb-bowler">
       <div class="sb-bowl-top">
         <span id="sb-bw-name">Bowler</span>
@@ -336,19 +309,18 @@
       <div class="sb-balls-strip" id="sb-this-over"></div>
     </div>
 
-    <!-- Right Equation / Bowling Team Wing -->
     <div class="sb-equation">
       <div>
         <div id="sb-eq-main" class="sb-eq-text">CRR: 0.00</div>
         <div id="sb-eq-sub" class="sb-eq-sub">1st Innings</div>
       </div>
-      <img id="sb-bowl-logo" class="sb-logo" style="width:50px; height:50px; border-color:#00bbf9;" src="" alt="" />
+      <img id="sb-bowl-logo" class="sb-logo" style="width:44px; height:44px; border-color:#00bbf9;" src="" alt="" />
     </div>
   </div>
 
   <!-- 2. ANIMATED FOUR / SIX / WICKET TV STINGER BANNER -->
   <div id="tv-stinger" class="event-stinger">
-    <div id="stinger-icon" style="font-size:52px;">🏏</div>
+    <div id="stinger-icon" style="font-size:44px;">🏏</div>
     <div>
       <div id="stinger-title" class="stinger-badge">FOUR!</div>
       <div id="stinger-detail" class="stinger-sub">CRACKING BOUNDARY</div>
@@ -360,15 +332,16 @@
     <div class="tv-broadcast-panel" id="tv-broadcast-panel"></div>
   </div>
   <script>
-    const DB_URL = "https://cricket-live-35909-default-rtdb.asia-southeast1.firebasedatabase.app/";
+    const DB_URL = "https://firebasedatabase.app";
 
     const params = new URLSearchParams(window.location.search);
-    const syncCode = (params.get('code') || '').trim().toUpperCase();
-    const divKey = (params.get('div') || 'men').trim().toLowerCase();
+    let syncCode = (params.get('code') || '').trim().toUpperCase();
+    let divKey = (params.get('div') || 'men').trim().toLowerCase();
 
     const formatOvers = (balls) => `${Math.floor((balls || 0) / 6)}.${(balls || 0) % 6}`;
 
     let tData = null;
+    let activeStream = null;
     let lastKnownBalls = null;
     let lastKnownWickets = null;
     let lastKnownInnings = null;
@@ -379,7 +352,7 @@
     function triggerStinger(type, title, detail, icon) {
       const el = document.getElementById('tv-stinger');
       el.className = 'event-stinger';
-      void el.offsetWidth; // force CSS animation reflow
+      void el.offsetWidth;
 
       if (type === 'four') el.classList.add('stinger-four');
       else if (type === 'six') el.classList.add('stinger-six');
@@ -396,7 +369,7 @@
       }, 3500);
     }
 
-    function showBroadcastPanel(htmlContent, autoHideMs = 12000) {
+    function showBroadcastPanel(htmlContent, autoHideMs = 14000) {
       const backdrop = document.getElementById('tv-card-backdrop');
       const panel = document.getElementById('tv-broadcast-panel');
       panel.style.animation = 'none';
@@ -414,10 +387,6 @@
       }
     }
 
-    function hideBroadcastPanel() {
-      document.getElementById('tv-card-backdrop').classList.add('hidden');
-    }
-
     function buildInningsBreakCardHtml(inn1, chasingTeamName, targetRuns, maxOvers) {
       const bats = Object.values(inn1.battingCard || {})
         .filter(b => (b.balls || 0) > 0 || b.out || (b.runs || 0) > 0)
@@ -429,18 +398,12 @@
         .sort((a, b) => (b.wickets - a.wickets) || (a.runs - b.runs))
         .slice(0, 4);
 
-      const batRows = bats.map((b, idx) =>
-        `<tr class="tv-row-anim" style="animation-delay:${idx * 0.08}s;">` +
-          `<td>${b.name} ${!b.out ? '*' : ''}</td>` +
-          `<td class="num" style="color:#facc15;">${b.runs} (${b.balls})</td>` +
-        '</tr>'
+      const batRows = bats.map(b =>
+        `<tr><td>${b.name} ${!b.out ? '*' : ''}</td><td class="num" style="color:#facc15;">${b.runs} (${b.balls})</td></tr>`
       ).join('');
 
-      const bowlRows = bowls.map((bw, idx) =>
-        `<tr class="tv-row-anim" style="animation-delay:${idx * 0.08}s;">` +
-          `<td>${bw.name}</td>` +
-          `<td class="num" style="color:#00bbf9;">${bw.wickets}-${bw.runs} (${formatOvers(bw.balls)})</td>` +
-        '</tr>'
+      const bowlRows = bowls.map(bw =>
+        `<tr><td>${bw.name}</td><td class="num" style="color:#00bbf9;">${bw.wickets}-${bw.runs} (${formatOvers(bw.balls)})</td></tr>`
       ).join('');
 
       return (
@@ -449,13 +412,13 @@
           `<span>${inn1.runs}-${inn1.wickets} (${formatOvers(inn1.balls)} OV)</span>` +
         '</div>' +
         '<div class="tv-panel-body">' +
-          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">' +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">' +
             `<div><table class="tv-sc-table"><thead><tr><th>Top Batters</th><th class="num">R (B)</th></tr></thead><tbody>${batRows}</tbody></table></div>` +
             `<div><table class="tv-sc-table"><thead><tr><th>Top Bowlers</th><th class="num">W-R (O)</th></tr></thead><tbody>${bowlRows}</tbody></table></div>` +
           '</div>' +
-          '<div style="margin-top:20px; padding:14px 20px; background:#070a12; border:1px solid #00f5d4; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">' +
-            `<span style="font-size:19px; font-weight:800; color:#f8fafc;">TARGET FOR ${chasingTeamName.toUpperCase()}</span>` +
-            `<span style="font-size:26px; font-weight:950; color:#39ff14;">${targetRuns} RUNS IN ${maxOvers} OVERS</span>` +
+          '<div style="margin-top:16px; padding:12px 16px; background:#070a12; border:1px solid #00f5d4; border-radius:12px; display:flex; justify-content:space-between; align-items:center;">' +
+            `<span style="font-size:16px; font-weight:800; color:#f8fafc;">TARGET FOR ${chasingTeamName.toUpperCase()}</span>` +
+            `<span style="font-size:20px; font-weight:950; color:#39ff14;">${targetRuns} RUNS IN ${maxOvers} OVERS</span>` +
           '</div>' +
         '</div>'
       );
@@ -469,8 +432,8 @@
         const b = Object.values(batMap || {}).filter(x => (x.balls || 0) > 0 || x.out).sort((a, b) => b.runs - a.runs).slice(0, 2);
         const bw = Object.values(bowlMap || {}).filter(x => (x.balls || 0) > 0 || (x.wickets || 0) > 0).sort((a, b) => (b.wickets - a.wickets) || (a.runs - b.runs)).slice(0, 2);
         return {
-          batHtml: b.map(x => `<div style="display:flex; justify-content:space-between; padding:4px 0;"><span>${x.name}</span><strong style="color:#facc15;">${x.runs}${!x.out ? '*' : ''}(${x.balls})</strong></div>`).join(''),
-          bowlHtml: bw.map(x => `<div style="display:flex; justify-content:space-between; padding:4px 0;"><span>${x.name}</span><strong style="color:#00bbf9;">${x.wickets}-${x.runs}</strong></div>`).join('')
+          batHtml: b.map(x => `<div style="display:flex; justify-content:space-between; padding:3px 0;"><span>${x.name}</span><strong style="color:#facc15;">${x.runs}${!x.out ? '*' : ''}(${x.balls})</strong></div>`).join(''),
+          bowlHtml: bw.map(x => `<div style="display:flex; justify-content:space-between; padding:3px 0;"><span>${x.name}</span><strong style="color:#00bbf9;">${x.wickets}-${x.runs}</strong></div>`).join('')
         };
       };
 
@@ -483,18 +446,18 @@
           '<span>STUMPS BROADCAST</span>' +
         '</div>' +
         '<div class="tv-panel-body">' +
-          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">' +
-            '<div style="background:#070a12; border:1px solid #1e293b; border-radius:12px; padding:16px;">' +
-              `<div style="display:flex; justify-content:space-between; font-size:20px; font-weight:900; color:#00f5d4; border-bottom:1px solid #1e293b; padding-bottom:8px; margin-bottom:10px;"><span>${t1.name}</span><span>${comp.inn1Runs}-${comp.inn1Wickets} (${formatOvers(comp.inn1Balls)})</span></div>` +
-              `<div style="font-size:16px;">${i1.batHtml}<div style="border-top:1px dashed #1e293b; margin:6px 0;"></div>${i1.bowlHtml}</div>` +
+          '<div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">' +
+            '<div style="background:#070a12; border:1px solid #1e293b; border-radius:12px; padding:14px;">' +
+              `<div style="display:flex; justify-content:space-between; font-size:17px; font-weight:900; color:#00f5d4; border-bottom:1px solid #1e293b; padding-bottom:6px; margin-bottom:8px;"><span>${t1.name}</span><span>${comp.inn1Runs}-${comp.inn1Wickets} (${formatOvers(comp.inn1Balls)})</span></div>` +
+              `<div style="font-size:14px;">${i1.batHtml}<div style="border-top:1px dashed #1e293b; margin:5px 0;"></div>${i1.bowlHtml}</div>` +
             '</div>' +
-            '<div style="background:#070a12; border:1px solid #1e293b; border-radius:12px; padding:16px;">' +
-              `<div style="display:flex; justify-content:space-between; font-size:20px; font-weight:900; color:#00f5d4; border-bottom:1px solid #1e293b; padding-bottom:8px; margin-bottom:10px;"><span>${t2.name}</span><span>${comp.inn2Runs}-${comp.inn2Wickets} (${formatOvers(comp.inn2Balls)})</span></div>` +
-              `<div style="font-size:16px;">${i2.batHtml}<div style="border-top:1px dashed #1e293b; margin:6px 0;"></div>${i2.bowlHtml}</div>` +
+            '<div style="background:#070a12; border:1px solid #1e293b; border-radius:12px; padding:14px;">' +
+              `<div style="display:flex; justify-content:space-between; font-size:17px; font-weight:900; color:#00f5d4; border-bottom:1px solid #1e293b; padding-bottom:6px; margin-bottom:8px;"><span>${t2.name}</span><span>${comp.inn2Runs}-${comp.inn2Wickets} (${formatOvers(comp.inn2Balls)})</span></div>` +
+              `<div style="font-size:14px;">${i2.batHtml}<div style="border-top:1px dashed #1e293b; margin:5px 0;"></div>${i2.bowlHtml}</div>` +
             '</div>' +
           '</div>' +
-          '<div style="margin-top:18px; padding:16px 22px; background:linear-gradient(90deg, rgba(57,255,20,0.16), rgba(0,245,212,0.16)); border:1.5px solid #39ff14; border-radius:12px; text-align:center;">' +
-            `<div style="font-size:26px; font-weight:950; color:#39ff14; letter-spacing:0.6px;">🏆 ${comp.resultText.toUpperCase()}</div>` +
+          '<div style="margin-top:14px; padding:14px; background:linear-gradient(90deg, rgba(57,255,20,0.16), rgba(0,245,212,0.16)); border:1.5px solid #39ff14; border-radius:12px; text-align:center;">' +
+            `<div style="font-size:20px; font-weight:950; color:#39ff14;">🏆 ${comp.resultText.toUpperCase()}</div>` +
           '</div>' +
         '</div>'
       );
@@ -507,7 +470,6 @@
       const compMatches = Object.values(div.completedMatches || {}).sort((a, b) => (b.matchNo || 0) - (a.matchNo || 0));
       const scorebug = document.getElementById('tv-scorebug');
 
-      // Detect Match Completion Transition
       if (lastKnownCompletedCount !== null && compMatches.length > lastKnownCompletedCount && compMatches[0]) {
         showBroadcastPanel(buildMatchResultCardHtml(compMatches[0], tData.teams || []), 18000);
       }
@@ -523,12 +485,10 @@
 
       scorebug.classList.remove('hidden');
 
-      // Detect Innings Break Transition (1st Innings -> 2nd Innings)
       if (lastKnownInnings === 1 && lm.innings === 2 && lm.inn1Summary) {
         showBroadcastPanel(buildInningsBreakCardHtml(lm.inn1Summary, lm.teamName, lm.target || (lm.inn1Summary.runs + 1), lm.maxOvers || 8), 14000);
       }
 
-      // Detect Boundary (4 / 6) or Wicket Ball Event
       const thisOver = lm.thisOver || [];
       const latestBall = thisOver.length > 0 ? thisOver[thisOver.length - 1] : null;
       const isNewDelivery = (lastKnownBalls !== null && (lm.balls !== lastKnownBalls || lm.wickets !== lastKnownWickets));
@@ -549,7 +509,6 @@
       lastKnownWickets = lm.wickets;
       lastKnownInnings = lm.innings;
 
-      // Update Scorebug Fields
       const teams = tData.teams || [];
       const batTeam = teams.find(t => t.name === lm.teamName) || {};
       const bowlTeam = teams.find(t => t.name === lm.bowlingTeamName) || {};
@@ -584,7 +543,7 @@
         else if (b === 'W') cls = 'out';
         else if (b === 'WD' || b === 'NB') cls = 'extra';
         return `<span class="sb-ball ${cls}">${b === '•' ? '0' : b}</span>`;
-      }).join('') || '<span style="font-size:13px; color:#64748b; font-weight:700;">New Over</span>';
+      }).join('') || '<span style="font-size:12px; color:#64748b; font-weight:700;">New Over</span>';
 
       const crr = (lm.balls || 0) > 0 ? ((lm.runs || 0) / (lm.balls / 6)).toFixed(2) : '0.00';
       if (lm.innings === 2 && Number(lm.target) > 0) {
@@ -601,9 +560,10 @@
       }
     }
 
-    if (syncCode.length >= 6) {
-      const stream = new EventSource(`${DB_URL}/tournaments/${syncCode}.json`);
-      stream.addEventListener('put', (e) => {
+    function startStream(code, div) {
+      if (activeStream) activeStream.close();
+      activeStream = new EventSource(`${DB_URL}/tournaments/${code}.json`);
+      activeStream.addEventListener('put', (e) => {
         const payload = JSON.parse(e.data);
         if (!payload) return;
         if (payload.path === '/' && payload.data) {
@@ -617,6 +577,21 @@
         }
         renderOverlay();
       });
+    }
+
+    function connectOverlay() {
+      const code = document.getElementById('ov-code').value.trim().toUpperCase();
+      const div = document.getElementById('ov-div').value;
+      if (code.length < 6) {
+        alert('Enter a valid 6-character Society Code');
+        return;
+      }
+      window.location.href = `${window.location.pathname}?code=${code}&div=${div}`;
+    }
+
+    if (syncCode.length >= 6) {
+      document.getElementById('setup-bar').classList.add('hidden');
+      startStream(syncCode, divKey);
     }
   </script>
 </body>
