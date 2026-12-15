@@ -16,74 +16,15 @@
     .hidden { display: none !important; }
 
     /* ============================================================ */
-    /* SETUP & PREVIEW BAR (HIDDEN AUTOMATICALLY WHEN ?code= IS SET)*/
-    /* ============================================================ */
-    .setup-bar {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0c101d;
-      border: 1.5px solid #00f5d4;
-      border-radius: 14px;
-      padding: 12px 16px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      z-index: 90;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
-      max-width: 96vw;
-    }
-    .setup-bar input, .setup-bar select {
-      background: #05070d;
-      border: 1px solid #334155;
-      color: #fff;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 700;
-    }
-    .setup-bar button {
-      background: #00f5d4;
-      color: #05070d;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 11px;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    /* Waiting Pill (When ?code= is set but match hasn't started yet) */
-    .waiting-pill {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #0c101d;
-      border: 1.5px solid #00f5d4;
-      color: #00f5d4;
-      padding: 10px 20px;
-      border-radius: 99px;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      box-shadow: 0 0 20px rgba(0, 245, 212, 0.25);
-      z-index: 15;
-    }
-
-    /* ============================================================ */
     /* 1. RESPONSIVE TV BROADCAST SCOREBUG (BLACK & NEON)           */
     /* ============================================================ */
     .tv-scorebug-wrap {
       position: fixed;
-      bottom: 24px;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(94vw, 1520px);
-      min-height: 78px;
+      width: min(95vw, 1520px);
+      min-height: 76px;
       display: flex;
       flex-wrap: wrap;
       align-items: stretch;
@@ -99,14 +40,14 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 10px 18px;
+      padding: 10px 16px;
       background: linear-gradient(135deg, rgba(0, 245, 212, 0.16), rgba(5, 7, 13, 0.95));
       border-right: 1px solid #1e293b;
-      flex: 1 1 260px;
+      flex: 1 1 250px;
     }
     .sb-logo {
-      width: 48px;
-      height: 48px;
+      width: 46px;
+      height: 46px;
       border-radius: 50%;
       object-fit: cover;
       border: 2px solid #00f5d4;
@@ -114,7 +55,7 @@
       flex-shrink: 0;
     }
     .sb-team-name {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.7px;
@@ -131,11 +72,11 @@
     .sb-overs { font-size: 14px; font-weight: 800; color: #facc15; }
 
     .sb-batters {
-      flex: 1.3 1 250px;
+      flex: 1.3 1 240px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 8px 18px;
+      padding: 8px 16px;
       border-right: 1px solid #1e293b;
       gap: 4px;
     }
@@ -146,11 +87,11 @@
     .sb-bat-balls { color: #94a3b8; font-size: 13px; margin-left: 3px; }
 
     .sb-bowler {
-      flex: 1.2 1 250px;
+      flex: 1.2 1 240px;
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 8px 18px;
+      padding: 8px 16px;
       border-right: 1px solid #1e293b;
       gap: 5px;
     }
@@ -176,11 +117,11 @@
     .sb-ball.extra { background: #facc15; color: #05070d; border-color: #facc15; }
 
     .sb-equation {
-      flex: 1 1 240px;
+      flex: 1 1 230px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 18px;
+      padding: 10px 16px;
       background: linear-gradient(225deg, rgba(0, 187, 249, 0.14), rgba(5, 7, 13, 0.95));
       gap: 10px;
     }
@@ -192,11 +133,11 @@
     /* ============================================================ */
     .event-stinger {
       position: fixed;
-      bottom: 24px;
+      bottom: 22px;
       left: 50%;
       transform: translateX(-50%) scale(0.92);
-      width: min(94vw, 1520px);
-      height: 96px;
+      width: min(95vw, 1520px);
+      height: 94px;
       border-radius: 16px;
       display: flex;
       align-items: center;
@@ -249,7 +190,7 @@
       padding: 16px;
     }
     .tv-broadcast-panel {
-      width: min(94vw, 980px);
+      width: min(95vw, 980px);
       background: linear-gradient(180deg, #0d1324 0%, #05070d 100%);
       border: 2px solid #00f5d4;
       border-radius: 18px;
@@ -281,66 +222,42 @@
 </head>
 <body>
 
-  <!-- SETUP & PREVIEW BAR (SHOWN ONLY WHEN ?code= IS NOT IN URL) -->
-  <div id="setup-bar" class="setup-bar">
-    <span style="font-size:12px; font-weight:900; color:#00f5d4;">📺 OBS OVERLAY</span>
-    <input type="text" id="ov-code" placeholder="6-Char Code" maxlength="6" style="width:115px; text-transform:uppercase;" />
-    <select id="ov-div">
-      <option value="men">Men's</option>
-      <option value="women">Women's</option>
-      <option value="kids">Kids'</option>
-    </select>
-    <button onclick="connectOverlay()">Go Live</button>
-    <button style="background:#00bbf9;" onclick="triggerStinger('four', 'FOUR!', 'BATTER • CRACKING BOUNDARY', '⚡')">Test 4</button>
-    <button style="background:#c084fc;" onclick="triggerStinger('six', 'MAXIMUM • SIX!', 'BATTER • OUT OF THE GROUND', '🚀')">Test 6</button>
-    <button style="background:#ff2a6d; color:#fff;" onclick="triggerStinger('wicket', 'WICKET!', 'BATTER • BOWLED HIM!', '🔥')">Test W</button>
-    <button style="background:#39ff14;" onclick="previewDemoInningsCard()">Test Scorecard</button>
-  </div>
-
-  <!-- WAITING STATUS PILL (WHEN CONNECTED TO CODE BUT NO MATCH LIVE YET) -->
-  <div id="waiting-pill" class="waiting-pill hidden">🏏 CONNECTED • WAITING FOR LIVE MATCH...</div>
-
   <!-- 1. CLASSIC TV LOWER-THIRD SCOREBUG -->
-  <div id="tv-scorebug" class="tv-scorebug-wrap">
+  <div id="tv-scorebug" class="tv-scorebug-wrap hidden">
     <div class="sb-team-box">
       <img id="sb-bat-logo" class="sb-logo" src="" alt="" />
       <div>
-        <div id="sb-bat-name" class="sb-team-name">TEAM DIAMONDS (PREVIEW)</div>
+        <div id="sb-bat-name" class="sb-team-name">TEAM A</div>
         <div class="sb-score-row">
-          <span id="sb-score" class="sb-main-score">77-4</span>
-          <span id="sb-overs" class="sb-overs">(7.4 / 8)</span>
+          <span id="sb-score" class="sb-main-score">0-0</span>
+          <span id="sb-overs" class="sb-overs">(0.0 / 8)</span>
         </div>
       </div>
     </div>
 
     <div class="sb-batters">
       <div class="sb-bat-line striker">
-        <span id="sb-s1-name">Darsh Agarwal *</span>
-        <div><span id="sb-s1-runs" class="sb-bat-runs">36</span><span id="sb-s1-balls" class="sb-bat-balls">(15)</span></div>
+        <span id="sb-s1-name">Batter 1 *</span>
+        <div><span id="sb-s1-runs" class="sb-bat-runs">0</span><span id="sb-s1-balls" class="sb-bat-balls">(0)</span></div>
       </div>
       <div id="sb-s2-row" class="sb-bat-line non-striker">
-        <span id="sb-s2-name">Viraj Mulani</span>
-        <div><span id="sb-s2-runs" class="sb-bat-runs" style="color:#cbd5e1;">23</span><span id="sb-s2-balls" class="sb-bat-balls">(18)</span></div>
+        <span id="sb-s2-name">Batter 2</span>
+        <div><span id="sb-s2-runs" class="sb-bat-runs" style="color:#cbd5e1;">0</span><span id="sb-s2-balls" class="sb-bat-balls">(0)</span></div>
       </div>
     </div>
 
     <div class="sb-bowler">
       <div class="sb-bowl-top">
-        <span id="sb-bw-name">Nilesh Puraswani</span>
-        <span id="sb-bw-fig" class="sb-bowl-fig">2-15 (1.4)</span>
+        <span id="sb-bw-name">Bowler</span>
+        <span id="sb-bw-fig" class="sb-bowl-fig">0-0 (0.0)</span>
       </div>
-      <div class="sb-balls-strip" id="sb-this-over">
-        <span class="sb-ball six">6</span>
-        <span class="sb-ball four">4</span>
-        <span class="sb-ball out">W</span>
-        <span class="sb-ball">1</span>
-      </div>
+      <div class="sb-balls-strip" id="sb-this-over"></div>
     </div>
 
     <div class="sb-equation">
       <div>
-        <div id="sb-eq-main" class="sb-eq-text">CRR: 10.04</div>
-        <div id="sb-eq-sub" class="sb-eq-sub">1st Inn • P'ship 42(19)</div>
+        <div id="sb-eq-main" class="sb-eq-text">CRR: 0.00</div>
+        <div id="sb-eq-sub" class="sb-eq-sub">1st Innings</div>
       </div>
       <img id="sb-bowl-logo" class="sb-logo" style="width:44px; height:44px; border-color:#00bbf9;" src="" alt="" />
     </div>
@@ -361,19 +278,21 @@
   </div>
   <script>
     const DB_URL = "https://cricket-live-35909-default-rtdb.asia-southeast1.firebasedatabase.app/";
+    const SOCIETY_CODE = "YOUR_6_CHAR_CODE"; // <-- Paste your 6-char Society Code here!
+    const DEFAULT_DIV = "auto"; // "auto" automatically follows whichever division (Men/Women/Kids) is LIVE!
 
     const params = new URLSearchParams(window.location.search);
-    let syncCode = (params.get('code') || '').trim().toUpperCase();
-    let divKey = (params.get('div') || 'men').trim().toLowerCase();
+    const syncCode = (params.get('code') || SOCIETY_CODE).trim().toUpperCase();
+    const forcedDiv = (params.get('div') || DEFAULT_DIV).trim().toLowerCase();
 
     const formatOvers = (balls) => `${Math.floor((balls || 0) / 6)}.${(balls || 0) % 6}`;
 
     let tData = null;
-    let activeStream = null;
+    let activeDivKey = 'men';
     let lastKnownBalls = null;
     let lastKnownWickets = null;
     let lastKnownInnings = null;
-    let lastKnownCompletedCount = null;
+    let lastKnownCompletedCount = {};
     let stingerTimeout = null;
     let cardAutoHideTimeout = null;
 
@@ -413,25 +332,6 @@
           backdrop.classList.add('hidden');
         }, autoHideMs);
       }
-    }
-
-    function previewDemoInningsCard() {
-      const demoInn1 = {
-        teamName: 'TEAM DIAMONDS',
-        runs: 77,
-        wickets: 4,
-        balls: 48,
-        battingCard: {
-          a: { name: 'Darsh Agarwal', runs: 36, balls: 15, out: true },
-          b: { name: 'Viraj Mulani', runs: 23, balls: 18, out: true },
-          c: { name: 'Chirag Soni', runs: 4, balls: 7, out: true }
-        },
-        bowlingCard: {
-          x: { name: 'Nilesh Puraswani', wickets: 2, runs: 15, balls: 12 },
-          y: { name: 'Jay Chhaya', wickets: 1, runs: 3, balls: 6 }
-        }
-      };
-      showBroadcastPanel(buildInningsBreakCardHtml(demoInn1, '9 RATNA', 78, 8), 6500);
     }
 
     function buildInningsBreakCardHtml(inn1, chasingTeamName, targetRuns, maxOvers) {
@@ -510,30 +410,46 @@
       );
     }
 
+    function resolveActiveDivision() {
+      if (forcedDiv !== 'auto' && ['men', 'women', 'kids'].includes(forcedDiv)) {
+        return forcedDiv;
+      }
+      const divs = tData?.divisions || {};
+      for (const k of ['men', 'women', 'kids']) {
+        if (divs[k]?.liveMatch && divs[k].liveMatch.teamName) return k;
+      }
+      return activeDivKey || 'men';
+    }
+
     function renderOverlay() {
       if (!tData) return;
-      const div = tData.divisions?.[divKey] || {};
+      const detectedDiv = resolveActiveDivision();
+      if (detectedDiv !== activeDivKey) {
+        activeDivKey = detectedDiv;
+        lastKnownBalls = null;
+        lastKnownWickets = null;
+        lastKnownInnings = null;
+      }
+
+      const div = tData.divisions?.[activeDivKey] || {};
       const lm = div.liveMatch;
       const compMatches = Object.values(div.completedMatches || {}).sort((a, b) => (b.matchNo || 0) - (a.matchNo || 0));
       const scorebug = document.getElementById('tv-scorebug');
-      const waitPill = document.getElementById('waiting-pill');
 
-      if (lastKnownCompletedCount !== null && compMatches.length > lastKnownCompletedCount && compMatches[0]) {
+      const prevCount = lastKnownCompletedCount[activeDivKey];
+      if (prevCount !== undefined && compMatches.length > prevCount && compMatches[0]) {
         showBroadcastPanel(buildMatchResultCardHtml(compMatches[0], tData.teams || []), 18000);
       }
-      lastKnownCompletedCount = compMatches.length;
+      lastKnownCompletedCount[activeDivKey] = compMatches.length;
 
       if (!lm || !lm.teamName) {
         scorebug.classList.add('hidden');
-        waitPill.classList.remove('hidden');
-        waitPill.textContent = `🏏 LIVE STREAM READY (${syncCode} • ${divKey.toUpperCase()}) • WAITING FOR MATCH TO START`;
         lastKnownBalls = null;
         lastKnownWickets = null;
         lastKnownInnings = null;
         return;
       }
 
-      waitPill.classList.add('hidden');
       scorebug.classList.remove('hidden');
 
       if (lastKnownInnings === 1 && lm.innings === 2 && lm.inn1Summary) {
@@ -611,10 +527,9 @@
       }
     }
 
-    function startStream(code, div) {
-      if (activeStream) activeStream.close();
-      activeStream = new EventSource(`${DB_URL}/tournaments/${code}.json`);
-      activeStream.addEventListener('put', (e) => {
+    if (syncCode.length >= 6 && syncCode !== 'YOUR_6_CHAR_CODE') {
+      const stream = new EventSource(`${DB_URL}/tournaments/${syncCode}.json`);
+      stream.addEventListener('put', (e) => {
         const payload = JSON.parse(e.data);
         if (!payload) return;
         if (payload.path === '/' && payload.data) {
@@ -628,25 +543,6 @@
         }
         renderOverlay();
       });
-    }
-
-    function connectOverlay() {
-      const code = document.getElementById('ov-code').value.trim().toUpperCase();
-      const div = document.getElementById('ov-div').value;
-      if (code.length < 6) {
-        alert('Enter a valid 6-character Society Code');
-        return;
-      }
-      window.location.href = `${window.location.pathname}?code=${code}&div=${div}`;
-    }
-
-    if (syncCode.length >= 6) {
-      document.getElementById('setup-bar').classList.add('hidden');
-      document.getElementById('tv-scorebug').classList.add('hidden');
-      const waitPill = document.getElementById('waiting-pill');
-      waitPill.classList.remove('hidden');
-      waitPill.textContent = `🏏 CONNECTING TO SOCIETY ${syncCode} (${divKey.toUpperCase()})...`;
-      startStream(syncCode, divKey);
     }
   </script>
 </body>
