@@ -30,10 +30,11 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       z-index: 90;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.85);
-      max-width: 95vw;
+      max-width: 96vw;
     }
     .setup-bar input, .setup-bar select {
       background: #05070d;
@@ -49,10 +50,28 @@
       color: #05070d;
       border: none;
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 8px 11px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+    }
+
+    /* Waiting Pill (When ?code= is set but match hasn't started yet) */
+    .waiting-pill {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0c101d;
+      border: 1.5px solid #00f5d4;
+      color: #00f5d4;
+      padding: 10px 20px;
+      border-radius: 99px;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      box-shadow: 0 0 20px rgba(0, 245, 212, 0.25);
+      z-index: 15;
     }
 
     /* ============================================================ */
@@ -275,44 +294,53 @@
     <button style="background:#00bbf9;" onclick="triggerStinger('four', 'FOUR!', 'BATTER • CRACKING BOUNDARY', '⚡')">Test 4</button>
     <button style="background:#c084fc;" onclick="triggerStinger('six', 'MAXIMUM • SIX!', 'BATTER • OUT OF THE GROUND', '🚀')">Test 6</button>
     <button style="background:#ff2a6d; color:#fff;" onclick="triggerStinger('wicket', 'WICKET!', 'BATTER • BOWLED HIM!', '🔥')">Test W</button>
+    <button style="background:#39ff14;" onclick="previewDemoInningsCard()">Test Scorecard</button>
   </div>
 
+  <!-- WAITING STATUS PILL (WHEN CONNECTED TO CODE BUT NO MATCH LIVE YET) -->
+  <div id="waiting-pill" class="waiting-pill hidden">🏏 CONNECTED • WAITING FOR LIVE MATCH...</div>
+
   <!-- 1. CLASSIC TV LOWER-THIRD SCOREBUG -->
-  <div id="tv-scorebug" class="tv-scorebug-wrap hidden">
+  <div id="tv-scorebug" class="tv-scorebug-wrap">
     <div class="sb-team-box">
       <img id="sb-bat-logo" class="sb-logo" src="" alt="" />
       <div>
-        <div id="sb-bat-name" class="sb-team-name">TEAM A</div>
+        <div id="sb-bat-name" class="sb-team-name">TEAM DIAMONDS (PREVIEW)</div>
         <div class="sb-score-row">
-          <span id="sb-score" class="sb-main-score">0-0</span>
-          <span id="sb-overs" class="sb-overs">(0.0 / 8)</span>
+          <span id="sb-score" class="sb-main-score">77-4</span>
+          <span id="sb-overs" class="sb-overs">(7.4 / 8)</span>
         </div>
       </div>
     </div>
 
     <div class="sb-batters">
       <div class="sb-bat-line striker">
-        <span id="sb-s1-name">Batter 1 *</span>
-        <div><span id="sb-s1-runs" class="sb-bat-runs">0</span><span id="sb-s1-balls" class="sb-bat-balls">(0)</span></div>
+        <span id="sb-s1-name">Darsh Agarwal *</span>
+        <div><span id="sb-s1-runs" class="sb-bat-runs">36</span><span id="sb-s1-balls" class="sb-bat-balls">(15)</span></div>
       </div>
       <div id="sb-s2-row" class="sb-bat-line non-striker">
-        <span id="sb-s2-name">Batter 2</span>
-        <div><span id="sb-s2-runs" class="sb-bat-runs" style="color:#cbd5e1;">0</span><span id="sb-s2-balls" class="sb-bat-balls">(0)</span></div>
+        <span id="sb-s2-name">Viraj Mulani</span>
+        <div><span id="sb-s2-runs" class="sb-bat-runs" style="color:#cbd5e1;">23</span><span id="sb-s2-balls" class="sb-bat-balls">(18)</span></div>
       </div>
     </div>
 
     <div class="sb-bowler">
       <div class="sb-bowl-top">
-        <span id="sb-bw-name">Bowler</span>
-        <span id="sb-bw-fig" class="sb-bowl-fig">0-0 (0.0)</span>
+        <span id="sb-bw-name">Nilesh Puraswani</span>
+        <span id="sb-bw-fig" class="sb-bowl-fig">2-15 (1.4)</span>
       </div>
-      <div class="sb-balls-strip" id="sb-this-over"></div>
+      <div class="sb-balls-strip" id="sb-this-over">
+        <span class="sb-ball six">6</span>
+        <span class="sb-ball four">4</span>
+        <span class="sb-ball out">W</span>
+        <span class="sb-ball">1</span>
+      </div>
     </div>
 
     <div class="sb-equation">
       <div>
-        <div id="sb-eq-main" class="sb-eq-text">CRR: 0.00</div>
-        <div id="sb-eq-sub" class="sb-eq-sub">1st Innings</div>
+        <div id="sb-eq-main" class="sb-eq-text">CRR: 10.04</div>
+        <div id="sb-eq-sub" class="sb-eq-sub">1st Inn • P'ship 42(19)</div>
       </div>
       <img id="sb-bowl-logo" class="sb-logo" style="width:44px; height:44px; border-color:#00bbf9;" src="" alt="" />
     </div>
@@ -385,6 +413,25 @@
           backdrop.classList.add('hidden');
         }, autoHideMs);
       }
+    }
+
+    function previewDemoInningsCard() {
+      const demoInn1 = {
+        teamName: 'TEAM DIAMONDS',
+        runs: 77,
+        wickets: 4,
+        balls: 48,
+        battingCard: {
+          a: { name: 'Darsh Agarwal', runs: 36, balls: 15, out: true },
+          b: { name: 'Viraj Mulani', runs: 23, balls: 18, out: true },
+          c: { name: 'Chirag Soni', runs: 4, balls: 7, out: true }
+        },
+        bowlingCard: {
+          x: { name: 'Nilesh Puraswani', wickets: 2, runs: 15, balls: 12 },
+          y: { name: 'Jay Chhaya', wickets: 1, runs: 3, balls: 6 }
+        }
+      };
+      showBroadcastPanel(buildInningsBreakCardHtml(demoInn1, '9 RATNA', 78, 8), 6500);
     }
 
     function buildInningsBreakCardHtml(inn1, chasingTeamName, targetRuns, maxOvers) {
@@ -469,6 +516,7 @@
       const lm = div.liveMatch;
       const compMatches = Object.values(div.completedMatches || {}).sort((a, b) => (b.matchNo || 0) - (a.matchNo || 0));
       const scorebug = document.getElementById('tv-scorebug');
+      const waitPill = document.getElementById('waiting-pill');
 
       if (lastKnownCompletedCount !== null && compMatches.length > lastKnownCompletedCount && compMatches[0]) {
         showBroadcastPanel(buildMatchResultCardHtml(compMatches[0], tData.teams || []), 18000);
@@ -477,12 +525,15 @@
 
       if (!lm || !lm.teamName) {
         scorebug.classList.add('hidden');
+        waitPill.classList.remove('hidden');
+        waitPill.textContent = `🏏 LIVE STREAM READY (${syncCode} • ${divKey.toUpperCase()}) • WAITING FOR MATCH TO START`;
         lastKnownBalls = null;
         lastKnownWickets = null;
         lastKnownInnings = null;
         return;
       }
 
+      waitPill.classList.add('hidden');
       scorebug.classList.remove('hidden');
 
       if (lastKnownInnings === 1 && lm.innings === 2 && lm.inn1Summary) {
@@ -591,6 +642,10 @@
 
     if (syncCode.length >= 6) {
       document.getElementById('setup-bar').classList.add('hidden');
+      document.getElementById('tv-scorebug').classList.add('hidden');
+      const waitPill = document.getElementById('waiting-pill');
+      waitPill.classList.remove('hidden');
+      waitPill.textContent = `🏏 CONNECTING TO SOCIETY ${syncCode} (${divKey.toUpperCase()})...`;
       startStream(syncCode, divKey);
     }
   </script>
