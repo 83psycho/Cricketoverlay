@@ -1293,7 +1293,6 @@
       document.getElementById('mvp-sheet-modal').classList.remove('hidden');
     }
     function closeMvpSheet() { document.getElementById('mvp-sheet-modal').classList.add('hidden'); }
-
     function buildStatsChartsHtml(m, maxOvers) {
       const w = 500, h = 215, padL = 36, padR = 14, padT = 18, padB = 26;
       const plotW = w - padL - padR, plotH = h - padT - padB;
@@ -1444,6 +1443,7 @@
         '</div>'
       );
     }
+
     function formatStumpsDismissal(b, logs) {
       if (!b.out) return 'not out';
       const raw = (b.howOut || 'out').trim();
@@ -1469,7 +1469,6 @@
       }
       return raw;
     }
-
     function renderMatchCenterTab() {
       const m = activeMatchModalContext;
       const body = document.getElementById('mc-body');
@@ -1661,6 +1660,7 @@
           (fowRowsHtml ? `<div style="padding:12px 14px 4px 14px; color:#00f5d4; font-size:13px; font-weight:800;">Fall of wickets</div><table class="stumps-table"><tbody>${fowRowsHtml}</tbody></table>` : '') +
           (partRowsHtml ? `<div style="padding:12px 14px 4px 14px; color:#00f5d4; font-size:13px; font-weight:800;">Partnership</div>${partRowsHtml}` : '');
       }
+
       else if (activeMcTab === 'stats') {
         const div = sData.divisions?.[activeDivKey] || {};
         body.innerHTML = buildStatsChartsHtml(m, div.overs || 8);
